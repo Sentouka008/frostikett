@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Einrichten') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="kitchen setup">
+  <p class="progress" id="progress"></p>
+  <form id="setup" data-fresh="{{ 1 if fresh else '' }}" novalidate>
+    <section data-step="password" hidden>
+      <h1 tabindex="-1">{{ _('Willkommen') }}</h1>
+      <p>{{ _('In wenigen Schritten ist dein Etikettendrucker bereit. Lege zuerst ein Passwort für die Verwaltung fest.') }}</p>
+      <div class="group"><label class="row"><span>{{ _('Sprache') }}</span><select id="language">{% for key, name in languages.items() %}<option value="{{ key }}"{% if key == language %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label></div>
+      <div class="group">
+        <label class="row field"><span>{{ _('Passwort') }}</span><input id="password" type="password" autocomplete="new-password" placeholder="{{ _('Mindestens 8 Zeichen') }}"></label>
+        <label class="row field"><span>{{ _('Noch einmal') }}</span><input id="repeat" type="password" autocomplete="new-password"></label>
+      </div>
+      <p class="note">{{ _('Drucken geht im Heimnetz ohne Passwort.') }}</p>
+    </section>
+
+    <section data-step="printer" hidden>
+      <h1 tabindex="-1">{{ _('Drucker') }}</h1>
+      <p>{{ _('Schalte den Drucker ein, lege Etiketten ein und schließe ihn per USB an. Beim Brother QL-700 muss die Lampe „Editor Lite“ aus sein.') }}</p>
+      <div class="group">
+        <div class="row"><span id="status" role="status">{{ _('Wird geprüft …') }}</span><button type="button" id="check">{{ _('Erneut prüfen') }}</button></div>
+        <div class="row"><span>{{ _('Probedruck') }}</span><button type="button" id="test" disabled>{{ _('Drucken') }}</button></div>
+      </div>
+      {% include "_printer.html" %}
+    </section>
+
+    <section data-step="stock" hidden>
+      <h1 tabindex="-1">{{ _('Vorrat') }}</h1>
+      <p>{{ _('Etiketten mit Inhalt kommen in eine Vorratsliste und bekommen einen QR-Code. Beim Verbrauchen scannst du ihn und hakst das Lebensmittel ab.') }}</p>
+      <div class="group">
+        <label class="row"><span>{{ _('Vorrat führen') }}</span><input type="checkbox" role="switch" id="stock-on" data-shows="stock-more"></label>
+        <label class="row" id="stock-more"><span>{{ _('So viele Tage vorher erinnern') }}<small>{{ _('Meldungen brauchen Home Assistant') }}</small></span><input id="soon" class="short" type="number" inputmode="numeric" min="0" max="3650" required></label>
+      </div>
+    </section>
+
+    <section data-step="names" hidden>
+      <h1 tabindex="-1">{{ _('Namen') }}</h1>
+      <p>{{ _('Für Namensetiketten, zum Beispiel auf Brotdosen. Du kannst das Feld leer lassen.') }}</p>
+      <div class="group"><textarea id="names" rows="5" aria-label="{{ _('Namen, einer pro Zeile') }}" placeholder="{{ _('Ein Name pro Zeile') }}"></textarea></div>
+    </section>
+
+    <section data-step="wifi" hidden>
+      <h1 tabindex="-1">{{ _('Gäste-WLAN') }}</h1>
+      <p>{{ _('Druckt ein Etikett mit QR-Code, mit dem sich Gäste verbinden.') }}</p>
+      <div class="group"><label class="row"><span>{{ _('Etikett für Gäste-WLAN') }}</span><input type="checkbox" role="switch" id="wifi-on" data-shows="wifi-more"></label></div>
+      <div id="wifi-more">
+        <div class="group">
+          <label class="row field"><span>{{ _('WLAN-Name') }}</span><input id="wifi-ssid" maxlength="32" autocomplete="off" autocapitalize="none"></label>
+          <label class="row field"><span>{{ _('Passwort') }}</span><input id="wifi-password" type="password" maxlength="63" autocomplete="off" placeholder="{{ _('Leer bei offenem WLAN') }}"></label>
+        </div>
+        <p class="note">{{ _('Nur das Gastnetz eintragen: Jeder in deinem WLAN kann dieses Etikett ansehen.') }}</p>
+      </div>
+    </section>
+
+    <section data-step="mqtt" hidden>
+      <h1 tabindex="-1">Home Assistant</h1>
+      <p>{{ _('Für Erinnerungen, Störungsmeldungen und Drucken per Sprache. Dafür braucht Home Assistant einen MQTT-Server, zum Beispiel Mosquitto.') }}</p>
+      <div class="group"><label class="row"><span>{{ _('Mit Home Assistant verbinden') }}</span><input type="checkbox" role="switch" id="mqtt-on" data-shows="mqtt-more"></label></div>
+      <div id="mqtt-more">
+        <div class="group">
+          <label class="row field"><span>{{ _('Server') }}</span><input id="mqtt-host" autocomplete="off" autocapitalize="none" placeholder="{{ _('IP von Home Assistant') }}"></label>
+          <label class="row field"><span>{{ _('Port') }}</span><input id="mqtt-port" type="number" inputmode="numeric" min="1" max="65535" required></label>
+          <label class="row field"><span>{{ _('Benutzer') }}</span><input id="mqtt-user" autocomplete="off" autocapitalize="none"></label>
+          <label class="row field"><span>{{ _('Passwort') }}</span><input id="mqtt-password" type="password" autocomplete="off"></label>
+        </div>
+        <p class="note">{{ _('Lege in Home Assistant am besten einen eigenen Benutzer dafür an.') }}</p>
+      </div>
+    </section>
+
+    <section data-step="done" hidden>
+      <h1 tabindex="-1">{{ _('Fertig') }}</h1>
+      <p>{{ _('Schreibe diese Adresse auf einen NFC-Sticker. Ein Scan öffnet dann die Druckseite.') }}</p>
+      <pre id="address"></pre>
+      <p>{{ _('Der Pi braucht dafür im Router eine feste IP-Adresse. Alles Weitere, auch Lebensmittel und Datumsvorlagen, findest du in der Verwaltung.') }}</p>
+    </section>
+
+    <div class="dock">
+      <p id="message" class="glass" role="status"></p>
+      <div class="actions-row">
+        <button type="button" id="back" class="glass" hidden>{{ _('Zurück') }}</button>
+        <button id="next" class="primary">{{ _('Weiter') }}</button>
+      </div>
+    </div>
+  </form>
+</main>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='printer.js') }}"></script>
+<script src="{{ url_for('static', filename='setup.js') }}"></script>{% endblock %}

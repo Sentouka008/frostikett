@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Verwaltung') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="admin">
+  <nav class="toolbar glass" aria-label="{{ _('Verwaltung') }}">
+    <a class="button" href="/">{{ _('Druckseite') }}</a>
+    <a class="button" id="stock-link" href="{{ url_for('stock_page', **{'from': 'admin'}) }}">{{ _('Vorrat') }}</a>
+    <form method="post" action="{{ url_for('logout') }}"><button>{{ _('Abmelden') }}</button></form>
+  </nav>
+  <h1>{{ _('Verwaltung') }}</h1>
+
+  <section aria-labelledby="h-printer"><h2 id="h-printer">{{ _('Drucker') }}</h2>
+    <div class="group"><div class="row"><span id="status" role="status">{{ _('Wird geprüft …') }}</span><button id="refresh">{{ _('Erneut prüfen') }}</button></div></div>
+{% include "_printer.html" %}
+    <p class="message" id="printer-message" role="status"></p></section>
+
+  <section aria-labelledby="h-language"><h2 id="h-language">{{ _('Sprache') }}</h2>
+    <div class="group"><label class="row"><span>{{ _('Sprache') }}</span><select id="language">{% for key, name in languages.items() %}<option value="{{ key }}"{% if key == language %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label></div>
+    <p class="message" id="language-message" role="status"></p></section>
+
+  <section aria-labelledby="h-history"><h2 id="h-history">{{ _('Verlauf') }}</h2>
+    <div class="group history" id="history"></div>
+    <p class="message" id="history-message" role="status"></p></section>
+
+  <section aria-labelledby="h-stock"><h2 id="h-stock">{{ _('Vorrat') }}</h2>
+    <div class="group"><label class="row"><span>{{ _('Vorrat führen') }}<small>{{ _('Haltbarkeit, Schnellauswahl und QR-Code zum Abhaken') }}</small></span><input type="checkbox" role="switch" id="stock-on"></label></div>
+    <p class="message" id="stock-message" role="status"></p></section>
+
+  <section aria-labelledby="h-foods" id="foods-section"><h2 id="h-foods">{{ _('Lebensmittel') }}</h2>
+    <div class="group" id="foods"></div>
+    <div class="group"><label class="row"><span>{{ _('So viele Tage vorher erinnern') }}</span><input id="soon" class="short" type="number" min="0" max="3650" required></label></div>
+    <p class="note">{{ _('Erscheinen als Schnellauswahl auf der Druckseite. Die Tage hier gehen vor den Tagen der Vorlage.') }}</p>
+    <p class="message" id="foods-message" role="status"></p>
+    <div class="actions"><button id="add-food">{{ _('Lebensmittel hinzufügen') }}</button><button class="primary" id="save-foods" disabled>{{ _('Lebensmittel speichern') }}</button></div></section>
+
+  <section aria-labelledby="h-presets"><h2 id="h-presets">{{ _('Datumsvorlagen') }}</h2>
+    <div class="group" id="presets"></div>
+    <p class="note">{{ _('Bei 0 Tagen wird kein „Haltbar bis“ gedruckt. Der NFC-Link öffnet die Druckseite mit dieser Vorlage.') }}</p>
+    <p class="message" id="presets-message" role="status"></p>
+    <div class="actions"><button id="add-preset">{{ _('Vorlage hinzufügen') }}</button><button class="primary" id="save-presets" disabled>{{ _('Vorlagen speichern') }}</button></div></section>
+
+  <section aria-labelledby="h-names"><h2 id="h-names">{{ _('Namen') }}</h2>
+    <div class="group"><textarea id="names" rows="5" aria-labelledby="h-names" aria-describedby="names-note" placeholder="Anna"></textarea></div>
+    <p class="note" id="names-note">{{ _('Ein Name pro Zeile. Die Namen stehen auf der Druckseite zur Auswahl.') }}</p>
+    <p class="message" id="names-message" role="status"></p>
+    <div class="actions"><button class="primary" id="save-names" disabled>{{ _('Namen speichern') }}</button></div></section>
+
+  <section aria-labelledby="h-wifi"><h2 id="h-wifi">{{ _('Gäste-WLAN') }}</h2>
+    <form id="wifi-form">
+      <div class="group">
+        <label class="row field"><span>{{ _('Name') }}</span><input id="wifi-ssid" maxlength="32" autocomplete="off"></label>
+        <label class="row field"><span>{{ _('Passwort') }}</span><input id="wifi-password" type="password" maxlength="63" autocomplete="off" placeholder="{{ _('Leer bei offenem WLAN') }}"></label>
+      </div>
+      <p class="note">{{ _('Nur das Gastnetz eintragen: Jeder in deinem WLAN kann dieses Etikett ansehen und drucken.') }}</p>
+      <p class="message" id="wifi-message" role="status"></p>
+      <div class="actions"><button>{{ _('Gäste-WLAN speichern') }}</button></div>
+    </form></section>
+
+  <section aria-labelledby="h-mqtt"><h2 id="h-mqtt">Home Assistant</h2>
+    <form id="mqtt-form">
+      <div class="group">
+        <div class="row"><span id="mqtt-state" role="status">{{ _('Wird geprüft …') }}</span></div>
+        <label class="row field"><span>{{ _('MQTT-Server') }}</span><input id="mqtt-host" autocomplete="off" placeholder="{{ _('IP von Home Assistant') }}"></label>
+        <label class="row field"><span>{{ _('Port') }}</span><input id="mqtt-port" type="number" min="1" max="65535" required></label>
+        <label class="row field"><span>{{ _('Benutzer') }}</span><input id="mqtt-user" autocomplete="off"></label>
+        <label class="row field"><span>{{ _('Passwort') }}</span><input id="mqtt-password" type="password" autocomplete="off"></label>
+      </div>
+      <p class="message" id="mqtt-message" role="status"></p>
+      <div class="actions"><button>{{ _('Verbindung speichern') }}</button></div>
+    </form></section>
+
+  <section aria-labelledby="h-hook"><h2 id="h-hook">{{ _('Webhook') }}</h2>
+    <div class="group">
+      <div class="row"><span>{{ _('Adresse') }}</span><code id="hook"></code></div>
+      <div class="row field"><label for="token">{{ _('Token') }}</label><input id="token" type="password" readonly autocomplete="off"><button id="show-token">{{ _('Anzeigen') }}</button><button id="copy-token">{{ _('Kopieren') }}</button></div>
+    </div>
+    <p class="message" id="token-message" role="status"></p>
+    <pre id="example" tabindex="0" aria-label="{{ _('Beispielaufruf') }}"></pre>
+    <div class="actions"><button id="new-token" class="danger">{{ _('Token ersetzen …') }}</button></div></section>
+
+  <section aria-labelledby="h-password"><h2 id="h-password">{{ _('Passwort') }}</h2>
+    <form id="password-form">
+      <div class="group">
+        <label class="row field"><span>{{ _('Bisheriges') }}</span><input id="old" type="password" autocomplete="current-password" required></label>
+        <label class="row field"><span>{{ _('Neues') }}</span><input id="new" type="password" autocomplete="new-password" minlength="8" placeholder="{{ _('Mindestens 8 Zeichen') }}" required></label>
+      </div>
+      <p class="message" id="password-message" role="status"></p>
+      <div class="actions"><a class="button" href="{{ url_for('setup') }}">{{ _('Einrichtung erneut öffnen') }}</a><button>{{ _('Passwort ändern') }}</button></div>
+    </form></section>
+</main>
+<dialog id="token-dialog" class="glass" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title">{{ _('Token ersetzen?') }}</h2>
+    <p>{{ _('Home Assistant und andere Dienste können erst wieder drucken, wenn dort das neue Token eingetragen ist.') }}</p>
+    <div class="actions"><button value="cancel" autofocus>{{ _('Abbrechen') }}</button><button value="replace" class="danger">{{ _('Token ersetzen') }}</button></div>
+  </form>
+</dialog>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='printer.js') }}"></script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>{% endblock %}

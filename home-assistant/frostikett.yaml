@@ -1,0 +1,104 @@
+# Script and automations for Home Assistant. Uses MQTT, see README.
+# Create each block in the UI and choose "Edit in YAML" there,
+# or include the file as a package. Replace PHONE and IP.
+script:
+  print_label:
+    alias: Print label
+    description: >-
+      Prints a food label on the kitchen printer and adds it to the stock list.
+      Only call this when a label is explicitly requested.
+    mode: queued
+    max: 5
+    fields:
+      text:
+        name: Text
+        description: Food and state, e.g. "Bolognese frozen"
+        required: true
+        selector: {text: {}}
+      copies:
+        name: Copies
+        default: 1
+        selector: {number: {min: 1, max: 10, mode: box}}
+    sequence:
+      - variables:
+          request_id: "{{ context.id }}"
+          result: {ok: false, message: The label printer is not reachable.}
+      - if:
+          - condition: state
+            entity_id: binary_sensor.frostikett_problem
+            state: unavailable
+        then:
+          - stop: Pi is offline
+            response_variable: result
+      - action: mqtt.publish
+        data:
+          topic: frostikett/print
+          payload: >-
+            {{ {'type': 'voice', 'text': text, 'copies': copies | default(1) | int(1), 'request': request_id} | to_json }}
+      - wait_for_trigger:      # the Pi never answers sooner than after 0.7 seconds
+          - trigger: mqtt
+            topic: frostikett/result
+            value_template: "{{ value_json.request }}"
+            payload: "{{ request_id }}"
+        timeout: {seconds: 60}
+        continue_on_timeout: true
+      - variables:
+          result: >-
+            {{ {'ok': wait.trigger.payload_json.ok, 'message': wait.trigger.payload_json.message} if wait.trigger
+               else {'ok': false, 'message': 'No answer from the label printer. Please check it.'} }}
+      - stop: Done
+        response_variable: result
+
+automation:
+  - id: label_by_voice
+    alias: Print a label by voice
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: conversation
+        command:
+          - "[please] print [me] [a] label [for] {content}"
+    actions:
+      - action: script.print_label
+        data:
+          text: "{{ trigger.slots.content }}"
+        response_variable: answer
+      - set_conversation_response: "{{ answer.message }}"
+
+  - id: stock_expiring
+    alias: "Stock: expiry reminder"
+    triggers:
+      - trigger: time
+        at: "16:00:00"
+    conditions:
+      - condition: numeric_state
+        entity_id: sensor.frostikett_expiring
+        above: 0
+    actions:
+      - action: notify.mobile_app_PHONE
+        data:
+          title: Use soon
+          message: "{{ state_attr('sensor.frostikett_expiring', 'text') }}"
+          data: {url: "http://IP/stock", tag: label-expiring}
+
+  - id: label_printer_problem
+    alias: "Label printer: report problems"
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.frostikett_problem
+        to: "on"
+        for: {minutes: 2}
+      - trigger: state
+        entity_id: binary_sensor.frostikett_problem
+        to: unavailable
+        for: {minutes: 10}
+    actions:
+      - action: notify.mobile_app_PHONE
+        data:
+          title: Label printer
+          message: >-
+            {{ 'The Raspberry Pi is not reachable.' if is_state('binary_sensor.frostikett_problem', 'unavailable')
+               else states('sensor.frostikett_status') ~ '.' }}
+          data: {tag: label-problem}

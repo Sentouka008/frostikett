@@ -1,0 +1,6 @@
+    <div class="group" id="printer-choice">
+      <label class="row field"><span>{{ _('Gerät') }}</span><select id="device"><option value="">{{ _('Brother QL über USB') }}</option></select></label>
+      <label class="row field" id="size-row" hidden><span>{{ _('Etikettengröße') }}</span><select id="label-size"></select></label>
+      <label class="row" id="red-row"><span>{{ _('Rolle schwarz/rot (DK-22251)') }}<small>{{ _('Nur für QL-800, QL-810W und QL-820NWB') }}</small></span><input type="checkbox" role="switch" id="red"></label>
+    </div>
+    <p class="note">{{ _('Brother-Drucker erkennt Frostikett samt Rolle von selbst. Andere Drucker erscheinen hier, sobald sie in CUPS eingerichtet sind.') }}</p>

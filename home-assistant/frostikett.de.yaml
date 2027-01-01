@@ -1,0 +1,105 @@
+# Skript und Automationen für Home Assistant. Benutzt MQTT, siehe README.de.md.
+# Jeden Block einzeln in der Oberfläche anlegen und dort „In YAML bearbeiten“ wählen,
+# oder die Datei als Paket einbinden. HANDY und IP anpassen.
+script:
+  etikett_drucken:
+    alias: Etikett drucken
+    description: >-
+      Druckt ein Lebensmittel-Etikett auf dem Küchendrucker und nimmt es in den Vorrat auf.
+      Nur aufrufen, wenn ausdrücklich ein Etikett gewünscht ist.
+    mode: queued
+    max: 5
+    fields:
+      text:
+        name: Text
+        description: Lebensmittel und Art, z. B. „Bolognese eingefroren“
+        required: true
+        selector: {text: {}}
+      anzahl:
+        name: Anzahl
+        default: 1
+        selector: {number: {min: 1, max: 10, mode: box}}
+    sequence:
+      - variables:
+          anfrage: "{{ context.id }}"
+          ergebnis: {ok: false, message: Der Etikettendrucker ist nicht erreichbar.}
+      - if:
+          - condition: state
+            entity_id: binary_sensor.frostikett_problem
+            state: unavailable
+        then:
+          - stop: Pi ist offline
+            response_variable: ergebnis
+      - action: mqtt.publish
+        data:
+          topic: frostikett/print
+          payload: >-
+            {{ {'type': 'voice', 'text': text, 'copies': anzahl | default(1) | int(1), 'request': anfrage} | to_json }}
+      - wait_for_trigger:      # der Pi antwortet frühestens nach 0,7 Sekunden
+          - trigger: mqtt
+            topic: frostikett/result
+            value_template: "{{ value_json.request }}"
+            payload: "{{ anfrage }}"
+        timeout: {seconds: 60}
+        continue_on_timeout: true
+      - variables:
+          ergebnis: >-
+            {{ {'ok': wait.trigger.payload_json.ok, 'message': wait.trigger.payload_json.message} if wait.trigger
+               else {'ok': false, 'message': 'Keine Antwort vom Etikettendrucker. Bitte dort nachsehen.'} }}
+      - stop: Fertig
+        response_variable: ergebnis
+
+automation:
+  - id: etikett_sprache
+    alias: Etikett per Sprache drucken
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: conversation
+        command:
+          - "(druck|drucke) [mir] [bitte] [ein] etikett [für] {inhalt}"
+          - "etikett drucken [für] {inhalt}"
+    actions:
+      - action: script.etikett_drucken
+        data:
+          text: "{{ trigger.slots.inhalt }}"
+        response_variable: antwort
+      - set_conversation_response: "{{ antwort.message }}"
+
+  - id: etikett_ablauf
+    alias: "Vorrat: Erinnerung an Ablauf"
+    triggers:
+      - trigger: time
+        at: "16:00:00"
+    conditions:
+      - condition: numeric_state
+        entity_id: sensor.frostikett_expiring
+        above: 0
+    actions:
+      - action: notify.mobile_app_HANDY
+        data:
+          title: Bald verbrauchen
+          message: "{{ state_attr('sensor.frostikett_expiring', 'text') }}"
+          data: {url: "http://IP/stock", tag: etikett-ablauf}
+
+  - id: etikett_problem
+    alias: "Etikettendrucker: Problem melden"
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.frostikett_problem
+        to: "on"
+        for: {minutes: 2}
+      - trigger: state
+        entity_id: binary_sensor.frostikett_problem
+        to: unavailable
+        for: {minutes: 10}
+    actions:
+      - action: notify.mobile_app_HANDY
+        data:
+          title: Etikettendrucker
+          message: >-
+            {{ 'Der Raspberry Pi ist nicht erreichbar.' if is_state('binary_sensor.frostikett_problem', 'unavailable')
+               else states('sensor.frostikett_status') ~ '.' }}
+          data: {tag: etikett-problem}

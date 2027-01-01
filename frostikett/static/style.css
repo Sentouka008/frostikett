@@ -1,0 +1,148 @@
+/* Das Etikett bleibt schwarz auf Weiß wie der Thermodruck. Rot bedeutet immer Fehler oder Vorsicht. */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--muted:#5f5f64;--line:#d1d1d6;--fill:#e5e5ea;--raised:#fff;--on:#fff;--bad:#b3121f;--slot:#1c1c1e;
+  --glass:rgb(255 255 255/.64);--rim:rgb(255 255 255/.9);--edge:rgb(0 0 0/.1);--thumb:rgb(0 0 0/.1)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--muted:#aeaeb2;--line:#3a3a3c;--fill:#2c2c2e;--raised:#636366;--on:#000;--bad:#ff8a8c;--slot:#3a3a3c;
+  --glass:rgb(44 44 46/.74);--rim:rgb(255 255 255/.28);--edge:rgb(255 255 255/.14);--thumb:rgb(255 255 255/.18)}}
+@media(prefers-contrast:more){:root{--line:#6c6c70;--muted:var(--ink)}}
+html{font:106.25%/1.3 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+@supports(font:-apple-system-body){html{font:-apple-system-body}}   /* folgt der Textgröße des iPhones */
+/* Farbe steht für die Etikettenart. Hell trägt sie weiße, dunkel schwarze Schrift. */
+:root{--accent:#0b62d6;--solid:94%;--wash:20%}
+[data-color=green]{--accent:#0f7a3d}[data-color=blue]{--accent:#0b62d6}[data-color=orange]{--accent:#b84a00}[data-color=purple]{--accent:#7a3fd0}[data-color=pink]{--accent:#c2185b}[data-color=teal]{--accent:#00737f}
+@media(prefers-color-scheme:dark){:root{--accent:#5cb8ff;--wash:30%}
+[data-color=green]{--accent:#4ad968}[data-color=blue]{--accent:#5cb8ff}[data-color=orange]{--accent:#ffa056}[data-color=purple]{--accent:#c9a2ff}[data-color=pink]{--accent:#ff8ac4}[data-color=teal]{--accent:#3bddec}}
+@media(prefers-contrast:more){:root{--solid:100%;--wash:0%}}
+@media(prefers-reduced-transparency:reduce){:root{--solid:100%}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);line-height:1.3}
+main{margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.kitchen{max-width:480px}.admin{max-width:940px}
+h1{font-size:1.65rem;line-height:1.2;margin:4px 0 14px}h2{font-size:1.15rem;margin:0 0 8px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+button,input,textarea,.button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--fill);font-weight:600;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{filter:brightness(.95)}button:active,.button:active{opacity:.6}
+button:disabled{opacity:.4;cursor:default;filter:none}
+.primary{background:var(--accent);color:var(--on)}.primary:hover{filter:none;opacity:.85}.danger{color:var(--bad)}
+.kitchen .primary{width:100%;min-height:54px;border-radius:16px;font-size:1.1rem}
+
+/* Liquid Glass: nur für die schwebende Bedienebene, nie für Listen oder das Etikett.
+   Glas liegt nie auf Glas; die Auswahl in der Leiste ist eine einfache Füllung. */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--edge),0 6px 22px rgb(0 0 0/.14)}
+html:has(.dock){scroll-padding-bottom:190px}
+.kitchen:has(.dock){min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+.kitchen:has(.dock) form{flex:1;display:flex;flex-direction:column}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:18px 0 max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:10px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock::before{content:"";position:absolute;inset:0 -16px;pointer-events:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}   /* weicher Rand beim Scrollen */
+.dock>*{position:relative}
+.dock p{margin:0;padding:12px 18px;border-radius:22px;font-weight:600}.dock p:empty{display:none}
+.actions-row{display:flex;flex-wrap:wrap;gap:10px}
+.stepper{display:flex;align-items:center;border-radius:27px}
+.stepper button{width:48px;min-height:54px;padding:0;border-radius:27px;background:none;font-size:1.3rem}.stepper output{min-width:1.3em;text-align:center}
+.dock .primary{flex:1 1 auto;width:auto;border-radius:27px;background:color-mix(in srgb,var(--accent) var(--solid),transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 6px 22px rgb(0 0 0/.18)}
+.dock .primary:hover{opacity:1}
+.dock .primary:disabled{opacity:1;color:var(--muted);background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:33px}
+.tabs::before{content:"";grid-area:1/1;border-radius:29px;background:color-mix(in srgb,var(--accent) 20%,transparent);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.tabs:has(label:nth-of-type(2) :checked)::before{transform:translateX(100%)}.tabs:has(label:nth-of-type(3) :checked)::before{transform:translateX(200%)}.tabs:has(label:nth-of-type(4) :checked)::before{transform:translateX(300%)}
+.tabs label{grid-row:1;position:relative;cursor:pointer}.tabs label:nth-of-type(1){grid-column:1}.tabs label:nth-of-type(2){grid-column:2}.tabs label:nth-of-type(3){grid-column:3}.tabs label:nth-of-type(4){grid-column:4}
+.tabs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tabs label>span{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;border-radius:29px;font-size:min(.8rem,4.4vw);font-weight:500}
+.tabs :checked+span{font-weight:700}.tabs :checked+span svg{stroke:var(--accent)}.tabs :focus-visible+span{outline:3px solid var(--ink);outline-offset:-3px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tabs :checked+span svg{stroke-width:2.3}
+.toolbar{position:sticky;top:max(12px,env(safe-area-inset-top));z-index:2;display:flex;width:fit-content;margin:0 0 12px auto;padding:3px;border-radius:26px}
+.toolbar button,.toolbar .button{background:none;border-radius:23px!important}.toolbar button:hover,.toolbar .button:hover{background:var(--thumb);filter:none}
+@media(min-width:600px){.toolbar+h1{margin-top:-52px;margin-bottom:28px;width:fit-content}}
+@media(max-height:500px) and (min-width:560px){.kitchen:has(.dock){max-width:720px}.dock{grid-template-columns:1fr 1fr}.dock p{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.dock button{transition:transform .2s}.dock button:active:enabled{transform:scale(.96);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tabs::before{transition:none}}
+/* Deckend, wenn jemand weniger Transparenz oder mehr Kontrast möchte oder der Browser kein Glas kann. */
+@media(prefers-reduced-transparency:reduce){:root{--glass:var(--card)}.glass,.dock .primary,.dock::before{-webkit-backdrop-filter:none;backdrop-filter:none}.dock::before{background:var(--bg)}}
+@media(prefers-contrast:more){:root{--glass:var(--card);--edge:var(--ink)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:var(--card)}}
+
+/* Farbschein hinter dem Inhalt, damit das Glas etwas aufnehmen kann. */
+body:has(.dock)::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(90% 46% at 15% 0,color-mix(in srgb,var(--accent) var(--wash),transparent),transparent),
+    radial-gradient(110% 42% at 85% 100%,color-mix(in srgb,var(--accent) calc(var(--wash)*1.6),transparent),transparent)}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--accent);order:1}
+.preset select{font:inherit;font-size:1rem;color:var(--ink);background:none;min-height:max(2.2rem,36px);border:1px solid var(--muted);border-left:10px solid var(--accent);border-radius:8px;padding:4px 8px}.preset label:nth-child(4){flex:0 1 8rem}
+
+/* Kopfzeile, Schnellauswahl, Vorrat */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:14px}.top h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 2px;margin:-6px 0 2px;font-weight:600;text-decoration:none}
+.back::before{content:"";width:10px;height:10px;margin-left:4px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+.progress{margin:0 0 4px;color:var(--muted);font-weight:600;font-size:.9rem}.setup h1:focus{outline:none}.setup section>p{margin:0 0 16px}.setup section>.note{margin-top:-6px}
+.setup .note{margin:0 16px 12px}#back{min-height:54px;border-radius:27px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{flex-direction:column;align-items:flex-start;gap:0;max-width:100%;background:var(--card);border-radius:14px;padding:6px 14px;text-align:left;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px var(--line)}
+.chips small{font-weight:400;font-size:.8rem;color:var(--muted)}
+.chips [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:inset 0 0 0 2.5px var(--accent)}.chips [aria-pressed=true] small{color:var(--ink)}
+.stacked{padding:0}.stacked textarea{flex:1}a{color:var(--accent)}.button{color:inherit}
+.stock .row{flex-wrap:nowrap}.stock .row b{font-weight:600}.stock .use{flex:none}
+.undo{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 0;border-radius:27px;justify-content:space-between}.undo button{background:none;border-radius:22px;flex:none}
+.item .row>span+span{font-variant-numeric:tabular-nums}.item>button{width:100%;margin-bottom:10px}
+.row select{font:inherit;color:inherit;background:none;border:1px solid var(--muted);border-radius:8px;min-height:40px;padding:4px 8px;max-width:100%}.field select{flex:1 1 9rem;min-width:0}
+.short{width:5.5rem;min-height:40px;border:1px solid var(--muted);border-radius:8px;background:none;padding:4px 10px}
+
+/* Druckerschlitz mit Etikett */
+.printer{margin-bottom:20px}
+.slot{height:12px;border-radius:6px;background:var(--slot)}
+.feed{overflow:hidden;margin:-6px 14px 0;min-height:172px;display:flex;justify-content:center;align-items:flex-start;padding-bottom:10px}
+.feed img,.paper{background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.22);border-radius:0 0 2px 2px}
+.feed img{display:block;max-width:100%;max-height:38vh}
+.paper{width:100%;min-height:130px;margin:0;display:grid;place-items:center;color:#5f5f64}
+.feed .out{animation:feed .7s cubic-bezier(.2,.7,.3,1)}
+@keyframes feed{from{transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){.feed .out{animation:none}}
+
+.segments{display:flex;flex-wrap:wrap;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:16px}
+.caption{font-weight:600;margin:0 0 8px}
+.segments label{flex:1 1 0;position:relative;cursor:pointer}
+.segments input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.segments span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border-radius:9px}
+.segments input:checked+span{background:var(--raised);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.2)}
+.segments input:focus-visible+span{outline:3px solid var(--ink)}
+
+.group{background:var(--card);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:50px;padding:6px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.row>span:first-child{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.row small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.group:has(:focus-visible){overflow:visible}
+
+.choice{cursor:pointer;flex-direction:row-reverse;flex-wrap:nowrap}.choice:active{background:var(--fill)}
+.choice>span{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.choice input{appearance:none;flex:none;width:22px;height:22px;margin:0;display:grid;place-items:center;border-radius:6px}
+.choice input:checked::after{content:"";width:8px;height:15px;margin-top:-4px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.choice:has(:checked)>span{font-weight:600}
+.field>span:first-child,.field>label{flex:0 0 6.2rem;margin:0}
+.field input{flex:1 1 9rem;min-width:0;min-height:44px;border:0;background:none;padding:0;border-radius:6px}
+textarea{display:block;width:100%;border:0;background:none;padding:12px 16px;resize:vertical;border-radius:14px}
+::placeholder{color:var(--muted);opacity:1}
+[role=switch]{appearance:none;flex:none;width:56px;height:32px;margin:0;border-radius:16px;background:var(--fill);border:2px solid var(--muted);position:relative;cursor:pointer;transition:background .2s}
+[role=switch]::after{content:"";position:absolute;top:3px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s}
+[role=switch]:checked{background:var(--accent);border-color:var(--accent)}[role=switch]:checked::after{transform:translateX(22px);background:var(--on)}
+output{font-weight:600;font-variant-numeric:tabular-nums}
+.message{margin:0 0 10px;font-weight:600}.message:empty{display:none}
+.bad{color:var(--bad)}.bad::before{content:"⚠︎ "}
+
+.admin section{margin-bottom:36px}.admin .group{margin-bottom:10px}
+.admin button,.admin .button{min-height:max(2.2rem,36px);border-radius:10px;padding:6px 14px}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.note{color:var(--muted);font-size:.9rem;margin:0 16px 12px}
+.preset label{display:grid;gap:2px;flex:1 1 9rem;min-width:0;font-size:.85rem;color:var(--muted)}.preset label:nth-child(3){flex:0 1 6.5rem}
+.preset input{width:100%;min-height:max(2.2rem,36px);font-size:1rem;color:var(--ink);border:1px solid var(--muted);border-radius:8px;background:none;padding:4px 10px}
+.preset{align-items:flex-end;padding:12px 16px}
+.history{max-height:24rem;overflow-y:auto}.group.history:has(:focus-visible){overflow-y:auto}
+code,pre{font-family:ui-monospace,monospace;font-size:.85rem;overflow-wrap:anywhere}
+pre{background:var(--card);margin:0 0 12px;padding:14px 16px;border-radius:14px;overflow-x:auto}
+dialog{--glass:color-mix(in srgb,var(--card) 84%,transparent);border:0;border-radius:28px;padding:24px;max-width:min(400px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.35)}dialog button{min-height:44px;border-radius:22px}
+@media(pointer:coarse){.admin button,.admin .button,.preset input{min-height:44px}}

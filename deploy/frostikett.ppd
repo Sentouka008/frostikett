@@ -1,0 +1,93 @@
+*PPD-Adobe: "4.3"
+*FormatVersion: "4.3"
+*FileVersion: "1.0"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "FROSTIKETT.PPD"
+*Product: "(Frostikett)"
+*Manufacturer: "Frostikett"
+*ModelName: "Frostikett"
+*ShortNickName: "Frostikett 62 mm labels"
+*NickName: "Frostikett 62 mm labels, 1.1"
+*PSVersion: "(3010.000) 0"
+*LanguageLevel: "3"
+*ColorDevice: False
+*DefaultColorSpace: Gray
+*FileSystem: False
+*Throughput: "20"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+*cupsVersion: 2.4
+*cupsManualCopies: True
+*cupsLanguages: "de"
+*de.Translation PageSize/Etikettengröße: ""
+*de.PageSize 62x250mm/62 mm endlos (automatische Länge): ""
+*de.Translation PageRegion/Etikettengröße: ""
+*de.PageRegion 62x250mm/62 mm endlos (automatische Länge): ""
+*de.Translation Resolution/Auflösung: ""
+*de.PageSize 62x29mm/62 x 29 mm: ""
+*de.PageSize 62x40mm/62 x 40 mm: ""
+*de.PageSize 62x60mm/62 x 60 mm: ""
+*de.PageSize 62x80mm/62 x 80 mm: ""
+*de.PageSize 62x100mm/62 x 100 mm: ""
+*de.PageSize 62x150mm/62 x 150 mm: ""
+*de.PageRegion 62x29mm/62 x 29 mm: ""
+*de.PageRegion 62x40mm/62 x 40 mm: ""
+*de.PageRegion 62x60mm/62 x 60 mm: ""
+*de.PageRegion 62x80mm/62 x 80 mm: ""
+*de.PageRegion 62x100mm/62 x 100 mm: ""
+*de.PageRegion 62x150mm/62 x 150 mm: ""
+*de.Resolution 300dpi/300 dpi: ""
+*de.Translation ColorModel/Farbe: ""
+*de.ColorModel Gray/Schwarzweiß: ""
+*cupsFilter: "application/vnd.cups-raster 0 -"
+*OpenUI *PageSize/Label size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: 62x250mm
+*PageSize 62x29mm/62 x 29 mm: "<</PageSize[175.75 82.20]/ImagingBBox null>>setpagedevice"
+*PageSize 62x40mm/62 x 40 mm: "<</PageSize[175.75 113.39]/ImagingBBox null>>setpagedevice"
+*PageSize 62x60mm/62 x 60 mm: "<</PageSize[175.75 170.08]/ImagingBBox null>>setpagedevice"
+*PageSize 62x80mm/62 x 80 mm: "<</PageSize[175.75 226.77]/ImagingBBox null>>setpagedevice"
+*PageSize 62x100mm/62 x 100 mm: "<</PageSize[175.75 283.46]/ImagingBBox null>>setpagedevice"
+*PageSize 62x150mm/62 x 150 mm: "<</PageSize[175.75 425.20]/ImagingBBox null>>setpagedevice"
+*PageSize 62x250mm/62 mm continuous (automatic length): "<</PageSize[175.75 708.66]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+*OpenUI *PageRegion/Label size: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: 62x250mm
+*PageRegion 62x29mm/62 x 29 mm: "<</PageSize[175.75 82.20]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x40mm/62 x 40 mm: "<</PageSize[175.75 113.39]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x60mm/62 x 60 mm: "<</PageSize[175.75 170.08]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x80mm/62 x 80 mm: "<</PageSize[175.75 226.77]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x100mm/62 x 100 mm: "<</PageSize[175.75 283.46]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x150mm/62 x 150 mm: "<</PageSize[175.75 425.20]/ImagingBBox null>>setpagedevice"
+*PageRegion 62x250mm/62 mm continuous (automatic length): "<</PageSize[175.75 708.66]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+*DefaultImageableArea: 62x250mm
+*ImageableArea 62x29mm/62 x 29 mm: "4.35 8.40 171.40 73.80"
+*ImageableArea 62x40mm/62 x 40 mm: "4.35 8.40 171.40 104.99"
+*ImageableArea 62x60mm/62 x 60 mm: "4.35 8.40 171.40 161.68"
+*ImageableArea 62x80mm/62 x 80 mm: "4.35 8.40 171.40 218.37"
+*ImageableArea 62x100mm/62 x 100 mm: "4.35 8.40 171.40 275.06"
+*ImageableArea 62x150mm/62 x 150 mm: "4.35 8.40 171.40 416.80"
+*ImageableArea 62x250mm/62 mm continuous (automatic length): "4.35 8.40 171.40 700.26"
+*DefaultPaperDimension: 62x250mm
+*PaperDimension 62x29mm/62 x 29 mm: "175.75 82.20"
+*PaperDimension 62x40mm/62 x 40 mm: "175.75 113.39"
+*PaperDimension 62x60mm/62 x 60 mm: "175.75 170.08"
+*PaperDimension 62x80mm/62 x 80 mm: "175.75 226.77"
+*PaperDimension 62x100mm/62 x 100 mm: "175.75 283.46"
+*PaperDimension 62x150mm/62 x 150 mm: "175.75 425.20"
+*PaperDimension 62x250mm/62 mm continuous (automatic length): "175.75 708.66"
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 20 AnySetup *Resolution
+*DefaultResolution: 300dpi
+*Resolution 300dpi/300 dpi: "<</HWResolution[300 300]/cupsBitsPerColor 8/cupsColorOrder 0/cupsColorSpace 18>>setpagedevice"
+*CloseUI: *Resolution
+*OpenUI *ColorModel/Colour: PickOne
+*OrderDependency: 20 AnySetup *ColorModel
+*DefaultColorModel: Gray
+*ColorModel Gray/Black and white: "<</cupsColorSpace 18/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+*DefaultFont: Courier
+*Font Courier: Standard "(002.004S)" Standard ROM

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Vorrat') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="kitchen stock">
+  <a class="back" href="{{ back }}">{{ _('Zurück') }}</a>
+  <header class="top"><h1>{{ _('Vorrat') }}</h1></header>
+  {% for name, rows in groups.items() %}
+  <section aria-label="{{ _(name) }}"><h2>{{ _(name) }}</h2>
+    <div class="group">
+      {% for e in rows %}
+      <div class="row" data-id="{{ e.id }}" data-count="{{ e.count }}"><span>{{ e.item }}<b>{% if e.count > 1 %} × {{ e.count }}{% endif %}</b><small>{% if e.until %}{{ e.left }} · {% endif %}{{ e.since }} · {{ _('Nr. {number}', number=e.id)|replace(' ', ' ') }}</small></span>
+        <button type="button" class="use" aria-label="{{ _('{item}, Nr. {number}: verbraucht', item=e.item, number=e.id) }}">{{ _('Verbraucht') }}</button></div>
+      {% endfor %}
+    </div></section>
+  {% else %}
+  <div class="group"><p class="row">{{ _('Der Vorrat ist leer. Etiketten mit Inhalt erscheinen hier von selbst.') }}</p></div>
+  {% endfor %}
+  <div class="dock" id="undo-dock"><div class="glass undo" hidden><p id="message" role="status"></p><button type="button" id="undo">{{ _('Rückgängig') }}</button></div></div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='stock.js') }}"></script>{% endblock %}

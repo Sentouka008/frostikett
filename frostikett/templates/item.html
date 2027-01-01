@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.item if entry else _('Etikett') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="kitchen item">
+  <a class="back" href="{{ url_for('stock_page') if stock_on else '/' }}">{{ _('Vorrat') if stock_on else _('Zurück') }}</a>
+  <header class="top"><h1>{{ entry.item if entry else _('Nicht gefunden') }}</h1></header>
+  {% if not stock_on %}
+  <div class="group"><p class="row">{{ _('Der Vorrat ist ausgeschaltet. In der Verwaltung lässt er sich wieder einschalten.') }}</p></div>
+  {% elif entry %}
+  <div class="group" id="entry" data-id="{{ entry.id }}" data-count="{{ entry.count }}" data-copies="{{ entry.copies }}">
+    <div class="row"><span>{{ entry.title or _('Gedruckt') }}</span><span>{{ entry.printed_text }}</span></div>
+    {% if entry.until %}<div class="row"><span>{{ _('Haltbar bis') }}<small>{{ entry.left }}</small></span><span>{{ entry.until_text }}</span></div>{% endif %}
+    <div class="row"><span>{{ _('Noch da') }}</span><output id="left">{{ _('{count} von {copies}', count=entry.count, copies=entry.copies) }}</output></div>
+  </div>
+  <p id="message" class="message" role="status"></p>
+  <button type="button" class="primary" id="use">{{ _('Verbraucht') }}</button>
+  <button type="button" id="undo" hidden>{{ _('Rückgängig') }}</button>
+  {% else %}
+  <div class="group"><p class="row">{{ _('Das Etikett Nr. {number} steht nicht im Vorrat. Vielleicht ist es schon lange abgehakt.', number=number) }}</p></div>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}{% if entry and stock_on %}<script src="{{ url_for('static', filename='item.js') }}"></script>{% endif %}{% endblock %}

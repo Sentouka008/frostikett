@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Anmelden') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="kitchen">
+  <h1>{{ _('Verwaltung') }}</h1>
+  <form method="post" action="{{ url_for('login') }}">
+    <div class="group"><label class="row field"><span>{{ _('Passwort') }}</span><input name="password" type="password" autocomplete="current-password" required autofocus{% if error %} aria-describedby="error"{% endif %}></label></div>
+    {% if error %}<p id="error" class="message bad" role="alert">{{ error }}</p>{% endif %}
+    <button class="primary">{{ _('Anmelden') }}</button>
+  </form>
+</main>
+{% endblock %}

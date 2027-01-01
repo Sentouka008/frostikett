@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="kitchen">
+  <header class="top"><h1>{{ _('Etikett') }}</h1>{% if stock_on %}<a class="button" href="{{ url_for('stock_page') }}">{{ _('Vorrat') }}{% if stock %} ({{ stock }}){% endif %}</a>{% endif %}</header>
+
+  <div class="printer">
+    <div class="slot"></div>
+    <div class="feed"><img id="label" alt="" hidden><p id="empty" class="paper">&nbsp;</p></div>
+  </div>
+
+  <form id="form" data-wifi="{{ 1 if wifi else '' }}" novalidate>
+    <section id="datum">
+      {% if foods %}
+      <div class="chips" role="group" aria-label="{{ _('Schnellauswahl') }}">
+        {% for f in foods %}{% set p = (presets|selectattr('id', 'equalto', f.preset)|list + presets)[0] %}
+        <button type="button" data-item="{{ f.name }}" data-preset="{{ f.preset }}" data-color="{{ p.color or 'green' }}" aria-pressed="false">{{ f.name }}<small>{{ p.title or p.button }}{% if f.days %} · {{ _('1 Tag') if f.days == 1 else _('{days} Tage', days=f.days) }}{% endif %}</small></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <fieldset class="group">
+        <legend class="sr">{{ _('Vorlage') }}</legend>
+        {% for p in presets %}
+        <label class="row choice"><input type="radio" name="preset" value="{{ p.id }}" data-color="{{ p.color or 'green' }}"{% if loop.first %} checked{% endif %}>
+          <i class="dot" data-color="{{ p.color or 'green' }}"></i><span>{{ p.button }}{% if p.days %}<small>{{ _('1 Tag haltbar') if p.days == 1 else _('{days} Tage haltbar', days=p.days) }}</small>{% endif %}</span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="group">
+        <label class="row field"><span>{{ _('Inhalt') }}</span><input id="item" maxlength="80" placeholder="{{ _('Optional, z. B. Hackfleisch') }}" autocomplete="off" enterkeyhint="done"></label>
+        {% if stock_on %}
+        <label class="row field"><span>{{ _('Haltbar') }}</span><input id="days" type="number" inputmode="numeric" min="0" max="3650" placeholder="{{ _('Tage, sonst wie Vorlage') }}" autocomplete="off" enterkeyhint="done"></label>
+        <label class="row" id="track-row" hidden><span>{{ _('In den Vorrat') }}<small>{{ _('Mit QR-Code zum Abhaken') }}</small></span><input type="checkbox" role="switch" id="track" checked></label>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="name" hidden>
+      <fieldset class="group">
+        <legend class="sr">{{ _('Name') }}</legend>
+        {% for n in names %}
+        <label class="row choice"><input type="radio" name="person" value="{{ n }}"><span>{{ n }}</span></label>
+        {% endfor %}
+        <label class="row field"><span>{{ _('Anderer') if names else _('Name') }}</span><input id="other" maxlength="80" placeholder="{{ _('Name eingeben') }}" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+      </fieldset>
+      <div class="group">
+        <label class="row"><span>{{ _('Datum aufdrucken') }}</span><input type="checkbox" role="switch" id="with-date"></label>
+      </div>
+    </section>
+
+    <section id="text" hidden>
+      <div class="group"><textarea id="free" rows="3" maxlength="300" aria-label="{{ _('Text') }}" placeholder="{{ _('Text eingeben') }}"></textarea></div>
+      <p class="caption" id="size-label">{{ _('Schriftgröße') }}</p>
+      <fieldset class="segments" aria-labelledby="size-label">
+        <label><input type="radio" name="size" value="small"><span>{{ _('Klein') }}</span></label>
+        <label><input type="radio" name="size" value="medium" checked><span>{{ _('Mittel') }}</span></label>
+        <label><input type="radio" name="size" value="large"><span>{{ _('Groß') }}</span></label>
+      </fieldset>
+    </section>
+
+    <section id="mehr" hidden>
+      <fieldset class="group">
+        <legend class="sr">{{ _('Art') }}</legend>
+        {% for id, title, hint in [('spice', 'Gewürz', 'Großer Name, auf Wunsch mit Fülldatum'), ('box', 'Umzugskarton', 'Zimmer, Nummer und Inhalt'), ('cable', 'Kabel', 'Fähnchen zum Umlegen'), ('wifi', 'Gäste-WLAN', 'QR-Code zum Verbinden')] %}
+        <label class="row choice"><input type="radio" name="kind" value="{{ id }}"{% if loop.first %} checked{% endif %}><span>{{ _(title) }}<small>{{ _(hint) }}</small></span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="group" data-kind="spice">
+        <label class="row field"><span>{{ _('Gewürz') }}</span><input id="spice" maxlength="40" placeholder="{{ _('z. B. Paprika') }}" autocomplete="off" enterkeyhint="done"></label>
+        <label class="row"><span>{{ _('Fülldatum aufdrucken') }}</span><input type="checkbox" role="switch" id="filled"></label>
+      </div>
+      <div class="group" data-kind="box" hidden>
+        <label class="row field"><span>{{ _('Zimmer') }}</span><input id="room" maxlength="40" placeholder="{{ _('z. B. Küche') }}" autocomplete="off"></label>
+        <label class="row field"><span>{{ _('Nummer') }}</span><input id="number" maxlength="10" placeholder="{{ _('Optional') }}" autocomplete="off"></label>
+        <div class="row stacked"><textarea id="content" rows="3" maxlength="300" aria-label="{{ _('Inhalt des Kartons') }}" placeholder="{{ _('Inhalt, optional') }}"></textarea></div>
+      </div>
+      <div class="group" data-kind="cable" hidden>
+        <label class="row field"><span>{{ _('Text') }}</span><input id="cable" maxlength="40" placeholder="{{ _('z. B. Router') }}" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+      {% if not wifi %}<p class="note" data-kind="wifi" hidden><a href="/admin">{{ _('Trage das Gäste-WLAN zuerst in der Verwaltung ein.') }}</a></p>{% endif %}
+    </section>
+
+    <div class="dock">
+      <p id="message" class="glass" role="status"></p>
+      <div class="actions-row">
+        <div class="stepper glass" role="group" aria-label="{{ _('Anzahl der Etiketten') }}">
+          <button type="button" id="less" aria-label="{{ _('Weniger Etiketten') }}">−</button>
+          <output id="copies" aria-label="{{ _('Anzahl') }}" data-max="{{ max_copies }}">1</output>
+          <button type="button" id="more" aria-label="{{ _('Mehr Etiketten') }}">+</button>
+        </div>
+        <button id="print" class="primary" disabled>{{ _('Drucken') }}</button>
+      </div>
+      <fieldset class="tabs glass">
+        <legend class="sr">{{ _('Art des Etiketts') }}</legend>
+        <label><input type="radio" name="tab" value="datum" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>{{ _('Datum') }}</span></label>
+        <label><input type="radio" name="tab" value="name" data-color="purple"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.900 2 7.5 6"/></svg>{{ _('Name') }}</span></label>
+        <label><input type="radio" name="tab" value="text" data-color="teal"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M12 6.5v13M9 19.5h6"/></svg>{{ _('Text') }}</span></label>
+        <label><input type="radio" name="tab" value="mehr" data-color="pink"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>{{ _('Mehr') }}</span></label>
+      </fieldset>
+    </div>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='kitchen.js') }}"></script>{% endblock %}
