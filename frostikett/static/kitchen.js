@@ -6,7 +6,7 @@ const tabs = ['datum', 'name', 'text', 'mehr'];
 const chips = [...document.querySelectorAll('.chips button')];
 const hints = {name: t('Name auswählen oder eingeben'), text: t('Text eingeben'), spice: t('Gewürz eingeben'),
   box: t('Zimmer eingeben'), cable: t('Beschriftung eingeben'), wifi: t('Noch nicht eingerichtet'), datum: t('Haltbarkeit prüfen')};
-let busy = false, ready = false, run = 0, timer, placeFor;
+let busy = false, ready = false, run = 0, timer, placeFor, placeWanted;
 
 const count = () => Number(copies.textContent);
 const tab = () => form.elements.tab.value;
@@ -21,7 +21,7 @@ function job() {
     if (!$('days')) return wanted;      // Vorrat ist ausgeschaltet
     if (!$('days').validity.valid) return null;
     wanted.track = $('track').checked;
-    if ($('place') && wanted.item.trim()) wanted.place = $('place').value;
+    if ($('place') && !$('place').disabled) wanted.place = $('place').value;
     return $('days').value ? {...wanted, days: Number($('days').value)} : wanted;
   }
   if (tab() === 'name') {
@@ -81,11 +81,15 @@ function showParts() {
     String(same(chip.dataset.item, $('item').value) && chip.dataset.preset === preset())));
   if ($('track-row')) $('track-row').hidden = !$('item').value.trim();
   if (!$('place')) return;
-  $('place-row').hidden = !$('item').value.trim() || !$('track').checked;
   if (placeFor !== preset()) {       // neue Vorlage, neuer üblicher Ort
     placeFor = preset();
-    $('place').value = document.querySelector('[name=preset]:checked').dataset.place;
-  }
+    placeWanted = document.querySelector('[name=preset]:checked').dataset.place;
+  } else if (!$('place').disabled) placeWanted = $('place').value;
+  // Ausgegraut steht im Feld, was noch fehlt.
+  const missing = !$('item').value.trim() ? t('Erst Inhalt eintragen') : $('track').checked ? '' : t('Nur mit Vorrat');
+  $('place').disabled = Boolean(missing);
+  $('place-hint').textContent = missing;
+  $('place').value = missing ? '-' : placeWanted;
 }
 
 /** Farbe der Etikettenart; gedruckt wird immer schwarz. */

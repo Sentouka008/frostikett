@@ -231,6 +231,7 @@ EN = {
     "Home Assistant antwortet nicht. Prüfe die IP oder schalte die Verbindung vorerst aus.": "Home Assistant is not responding. Check the IP or switch the connection off for now.",
     "Moment …": "One moment …", "Zur Druckseite": "To the print page", "Schritt {step} von {total}": "Step {step} of {total}",
     "Hallo!": "Hello!",
+    "Erst Inhalt eintragen": "Enter contents first", "Nur mit Vorrat": "Only with stock list",
     "Lagerort": "Location", "Lagerorte": "Locations", "Keiner": "None", "Alle": "All", "Gefrierschrank": "Freezer",
     "Ein Ort pro Zeile. Bei jeder Datumsvorlage kannst du den üblichen Ort einstellen.": "One location per line. Each date preset can have its usual location.",
     "Lagerorte speichern": "Save locations", "Lagerorte gespeichert.": "Locations saved.", "Lagerort gespeichert.": "Location saved.",

@@ -88,7 +88,7 @@ body:has(.dock)::before{content:"";position:fixed;inset:0;z-index:-1;
 .stock .row{flex-wrap:nowrap}.stock .row b{font-weight:600}.stock .use{flex:none}
 .undo{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 0;border-radius:27px;justify-content:space-between}.undo button{background:none;border-radius:22px;flex:none}
 .item .row>span+span{font-variant-numeric:tabular-nums}.item>button{width:100%;margin-bottom:10px}
-.row select{font:inherit;color:inherit;background:none;border:1px solid var(--muted);border-radius:8px;min-height:40px;padding:4px 8px;max-width:100%}.field select{flex:1 1 9rem;min-width:0}
+.row select{font:inherit;color:inherit;background:none;border:1px solid var(--muted);border-radius:8px;min-height:40px;padding:4px 8px;max-width:100%}.field select{flex:1 1 9rem;min-width:0}#place:disabled{color:var(--muted);opacity:1;border-color:var(--line)}#place-row:has(:disabled){color:var(--muted)}
 .short{width:5.5rem;min-height:40px;border:1px solid var(--muted);border-radius:8px;background:none;padding:4px 10px}
 
 /* Druckerschlitz mit Etikett */

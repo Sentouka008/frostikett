@@ -29,7 +29,7 @@
         {% if stock_on %}
         <label class="row field"><span>{{ _('Haltbar') }}</span><input id="days" type="number" inputmode="numeric" min="0" max="3650" placeholder="{{ _('Tage, sonst wie Vorlage') }}" autocomplete="off" enterkeyhint="done"></label>
         {% if places %}
-        <label class="row field" id="place-row" hidden><span>{{ _('Lagerort') }}</span><select id="place"><option value="">{{ _('Keiner') }}</option>{% for p in places %}<option>{{ p }}</option>{% endfor %}</select></label>
+        <label class="row field" id="place-row"><span>{{ _('Lagerort') }}</span><select id="place" disabled><option id="place-hint" value="-" hidden></option><option value="">{{ _('Keiner') }}</option>{% for p in places %}<option>{{ p }}</option>{% endfor %}</select></label>
         {% endif %}
         <label class="row" id="track-row" hidden><span>{{ _('In den Vorrat') }}<small>{{ _('Mit QR-Code zum Abhaken') }}</small></span><input type="checkbox" role="switch" id="track" checked></label>
         {% endif %}
