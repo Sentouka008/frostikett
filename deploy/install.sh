@@ -34,9 +34,11 @@ P
 chmod 755 /usr/lib/cups/backend/frostikett
 systemctl enable --now cups
 cupsctl --share-printers --no-remote-admin
-lpadmin -p Frostikett -v frostikett:/ -P "$src/deploy/frostikett.ppd" -D "Frostikett" \
+# CUPS restarts after that change and refuses requests for a moment.
+retry() { for _ in $(seq 15); do "$@" && return; sleep 2; done; echo "Failed: $*" >&2; return 1; }
+retry lpadmin -p Frostikett -v frostikett:/ -P "$src/deploy/frostikett.ppd" -D "Frostikett" \
   -o printer-is-shared=true -o printer-error-policy=abort-job -E
-lpadmin -d Frostikett
+retry lpadmin -d Frostikett
 
 install -m 644 "$src/deploy/frostikett.service" /etc/systemd/system/frostikett.service
 timedatectl set-ntp true
