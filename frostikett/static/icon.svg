@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <title>Frostikett</title>
+  <rect width="1080" height="1080" rx="230" fill="#ea580c"/>
+  <rect x="100" y="130" width="880" height="820" rx="120" fill="#fff"/>
+  <rect x="190" y="220" width="700" height="150" rx="50" fill="#161616"/>
+  <rect x="190" y="480" width="210" height="90" rx="45" fill="#161616"/>
+  <rect x="190" y="660" width="160" height="90" rx="45" fill="#161616"/>
+  <g transform="translate(672 668)" fill="none" stroke="#0ea5f5" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(0)" d="M0 0V-232M-70 -200L0 -139L70 -200"/><path transform="rotate(60)" d="M0 0V-232M-70 -200L0 -139L70 -200"/><path transform="rotate(120)" d="M0 0V-232M-70 -200L0 -139L70 -200"/><path transform="rotate(180)" d="M0 0V-232M-70 -200L0 -139L70 -200"/><path transform="rotate(240)" d="M0 0V-232M-70 -200L0 -139L70 -200"/><path transform="rotate(300)" d="M0 0V-232M-70 -200L0 -139L70 -200"/></g>
+</svg>

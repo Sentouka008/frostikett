@@ -2,6 +2,8 @@
 
 # Frostikett
 
+<img src="docs/box.svg" align="right" width="200" alt="">
+
 *[English](README.md)*
 
 Etiketten für die Küche: NFC-Sticker mit dem Handy scannen, Etikett in der Vorschau sehen, drucken.

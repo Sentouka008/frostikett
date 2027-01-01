@@ -2,6 +2,8 @@
 
 # Frostikett
 
+<img src="docs/box.svg" align="right" width="200" alt="">
+
 *[Deutsch](README.de.md)*
 
 Kitchen labels from your phone: tap an NFC sticker, see the label, print it. Printed food goes onto a stock list and is

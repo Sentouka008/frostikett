@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#ea580c"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="38" font-weight="600" fill="#ffffff">F</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <title>Frostikett</title>
+  <defs><linearGradient id="p" x1="790" y1="770" x2="890" y2="840" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9bcc2"/></linearGradient></defs>
+  <rect width="1080" height="1080" rx="230" fill="#ea580c"/>
+  <path transform="translate(0 16)" fill="#9a3412" opacity=".45" d="M204 164H876A104 104 0 0 1 980 268V742C900 816 850 866 764 916H204A104 104 0 0 1 100 812V268A104 104 0 0 1 204 164Z"/>
+  <path fill="#fff" d="M204 164H876A104 104 0 0 1 980 268V742C900 816 850 866 764 916H204A104 104 0 0 1 100 812V268A104 104 0 0 1 204 164Z"/>
+  <rect x="156" y="232" width="768" height="108" rx="30" fill="#161616"/>
+  <rect x="156" y="408" width="320" height="36" rx="18" fill="#161616"/>
+  <rect x="156" y="484" width="280" height="36" rx="18" fill="#161616"/>
+  <path transform="translate(156 604) scale(13)" fill="#161616" fill-rule="evenodd" d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM12 0h7v7h-7zM13 1v5h5v-5zM14 2h3v3h-3zM0 12h7v7h-7zM1 13v5h5v-5zM2 14h3v3h-3zM8 1h2v2h-2zM9 5h2v2h-2zM1 8h2v2h-2zM5 8h2v2h-2zM8 9h2v2h-2zM11 8h2v2h-2zM15 8h2v2h-2zM17 10h2v2h-2zM9 12h2v2h-2zM12 12h2v2h-2zM15 12h2v2h-2zM8 15h2v2h-2zM11 16h2v2h-2zM14 15h2v2h-2zM17 14h2v2h-2zM13 10h2v2h-2zM17 17h2v2h-2z"/>
+  <g transform="translate(690 590)" fill="none" stroke="#0ea5f5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(0)" d="M0 0V-212M-64 -182L0 -127L64 -182"/><path transform="rotate(60)" d="M0 0V-212M-64 -182L0 -127L64 -182"/><path transform="rotate(120)" d="M0 0V-212M-64 -182L0 -127L64 -182"/><path transform="rotate(180)" d="M0 0V-212M-64 -182L0 -127L64 -182"/><path transform="rotate(240)" d="M0 0V-212M-64 -182L0 -127L64 -182"/><path transform="rotate(300)" d="M0 0V-212M-64 -182L0 -127L64 -182"/></g>
+  <path fill="url(#p)" d="M980 742C860 760 842 770 818 838C806 878 790 906 764 916C850 866 900 816 980 742Z"/>
 </svg>

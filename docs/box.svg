@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 860">
+  <title>Frostikett</title>
+  <path fill="#ea580c" d="M44 190H1036L1002 742A100 100 0 0 1 902 838H178A100 100 0 0 1 78 742Z"/>
+  <path fill="#dbeafe" d="M30 160H1050V178C1040 200 1010 182 990 196C966 208 962 232 944 232C926 232 926 200 902 204C870 210 850 192 800 196C760 198 740 190 700 190H380C330 190 320 200 270 202C230 204 220 192 180 204C156 196 152 232 134 232C114 232 116 204 92 200C66 194 40 204 30 178Z"/>
+  <path fill="#ea580c" d="M150 8H930A100 100 0 0 1 1030 92A46 46 0 0 1 1070 138V144A36 36 0 0 1 1034 176H46A36 36 0 0 1 10 144V138A46 46 0 0 1 50 92A100 100 0 0 1 150 8Z"/>
+  <path stroke="#b23a06" stroke-width="12" stroke-linecap="round" d="M34 168H1046"/>
+  <rect x="414" y="100" width="252" height="124" rx="38" fill="#ea580c" stroke="#b23a06" stroke-width="13"/>
+  <rect x="160" y="262" width="760" height="512" rx="60" fill="#fff"/>
+  <rect x="200" y="300" width="680" height="90" rx="30" fill="#161616"/>
+  <rect x="200" y="430" width="320" height="32" rx="16" fill="#161616"/>
+  <rect x="200" y="494" width="270" height="32" rx="16" fill="#161616"/>
+  <path transform="translate(200 562) scale(9.6)" fill="#161616" fill-rule="evenodd" d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM12 0h7v7h-7zM13 1v5h5v-5zM14 2h3v3h-3zM0 12h7v7h-7zM1 13v5h5v-5zM2 14h3v3h-3zM8 1h2v2h-2zM9 5h2v2h-2zM1 8h2v2h-2zM5 8h2v2h-2zM8 9h2v2h-2zM11 8h2v2h-2zM15 8h2v2h-2zM17 10h2v2h-2zM9 12h2v2h-2zM12 12h2v2h-2zM15 12h2v2h-2zM8 15h2v2h-2zM11 16h2v2h-2zM14 15h2v2h-2zM17 14h2v2h-2zM13 10h2v2h-2zM17 17h2v2h-2z"/>
+  <g transform="translate(720 586)" fill="none" stroke="#0ea5f5" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(0)" d="M0 0V-166M-50 -143L0 -100L50 -143"/><path transform="rotate(60)" d="M0 0V-166M-50 -143L0 -100L50 -143"/><path transform="rotate(120)" d="M0 0V-166M-50 -143L0 -100L50 -143"/><path transform="rotate(180)" d="M0 0V-166M-50 -143L0 -100L50 -143"/><path transform="rotate(240)" d="M0 0V-166M-50 -143L0 -100L50 -143"/><path transform="rotate(300)" d="M0 0V-166M-50 -143L0 -100L50 -143"/></g>
+</svg>
