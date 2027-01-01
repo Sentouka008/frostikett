@@ -1,0 +1,10 @@
+# Dashboard-Karte „Was muss weg?“. Karte hinzufügen, „Manuell“ wählen und einfügen.
+type: markdown
+title: Was muss weg?
+content: |-
+  {% set items = state_attr('sensor.frostikett_expiring', 'items') or [] %}
+  {% for i in items %}
+  - {{ '🔴' if i.days_left < 0 else '🟠' }} **{{ i.item }}**{{ ' × ' ~ i.count if i.count > 1 }}{{ ' · ' ~ i.place if i.place }}: {{ 'abgelaufen' if i.days_left < 0 else 'heute' if i.days_left == 0 else 'morgen' if i.days_left == 1 else 'in ' ~ i.days_left ~ ' Tagen' }}
+  {% else %}
+  {{ 'Der Etikettendrucker ist offline.' if states('sensor.frostikett_expiring') in ['unavailable', 'unknown'] else 'Nichts läuft bald ab.' }}
+  {% endfor %}

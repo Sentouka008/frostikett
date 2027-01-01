@@ -67,8 +67,8 @@ def _same(a, b):
     return a.strip().casefold() == b.strip().casefold()
 
 
-def parse_spoken(text, presets):
-    """„Bolognese, eingefroren“ → Datumsauftrag."""
+def parse_spoken(text, presets, places=()):
+    """„Bolognese, eingefroren, im Keller“ → Datumsauftrag."""
     text = _clean(text, "text", MAX_TEXT)
     found = None
     words = [(w, p["id"]) for p in presets for w in (p["button"], p["title"], p["id"]) if w]
@@ -77,12 +77,20 @@ def parse_spoken(text, presets):
         if hits:
             found, text = preset_id, rest
             break
+    place = None
+    for name in places:      # nur am Ende, sonst träfe es auch Namen wie „Keller-Suppe“
+        rest, hits = re.subn(rf"(?:[\s,]+|^)(?:(?:im|in(?: den| der| dem| the)?)\s+)?{re.escape(name)}[\s,.!?]*$", "", text, flags=re.I)
+        if hits and rest.strip(" ,"):
+            place, text = name, rest
+            break
     item = re.sub(r"\s+", " ", re.sub(r"[,;:.!?]+(?=\s|$)", " ", text)).strip(" -")
     if not item and not found:
         raise LabelError("Ich habe nicht verstanden, was auf das Etikett soll.")
     job = {"type": "date", "item": item[:1].upper() + item[1:]}
     if found:
         job["preset"] = found
+    if place:
+        job["place"] = place
     return job
 
 
@@ -101,7 +109,7 @@ def plan_date(job, presets, foods=(), today=None):
         days = parse_days(job["days"])
     else:
         days = food["days"] if food else preset["days"]
-    return {"item": item, "title": preset["title"], "printed": today,
+    return {"item": item, "title": preset["title"], "place": preset.get("place", ""), "printed": today,
             "until": today + timedelta(days=days) if days else None}
 
 
@@ -120,6 +128,8 @@ def date_label(plan, number=None, url=None, language="de"):
     if not url:
         return {"lines": lines}
     beside.append([tr(language, "Nr. {number}", number=number), "small"])
+    if plan.get("place"):
+        beside.append([plan["place"], "small"])
     return {"lines": lines, "beside": beside, "qr": url}
 
 

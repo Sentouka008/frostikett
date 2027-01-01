@@ -1,0 +1,39 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core cups-client
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+
+  # Runs the real installer on a fresh ARM machine, like on a Raspberry Pi.
+  install:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo deploy/install.sh
+      - name: App answers
+        run: |
+          for i in $(seq 20); do curl -fsSL http://localhost/ -o page.html && break; sleep 1; done
+          grep -q 'id="setup"' page.html
+          lpstat -p Frostikett
+      - name: An update keeps the data
+        run: |
+          curl -fsS -H 'Content-Type: application/json' -d '{"password":"only-for-this-test"}' http://localhost/setup/password
+          sudo deploy/install.sh
+          for i in $(seq 20); do curl -fsS http://localhost/ -o /dev/null && break; sleep 1; done
+          curl -fsS -H 'Content-Type: application/json' -d '{"type":"date","item":"Soup"}' http://localhost/preview | grep -q '"image"'
+      - if: failure()
+        run: sudo journalctl -u frostikett --no-pager | tail -50

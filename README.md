@@ -2,6 +2,8 @@
 
 # Frostikett
 
+[![Tests](https://github.com/Sentouka008/frostikett/actions/workflows/test.yml/badge.svg)](https://github.com/Sentouka008/frostikett/actions/workflows/test.yml)
+
 <img src="docs/box.svg" align="right" width="200" alt="">
 
 *[Deutsch](README.de.md)*
@@ -84,6 +86,17 @@ Shelf life comes from the field on the print page, otherwise from the food, othe
 QR codes contain the Pi's IP at the time of printing. If it changes, old codes lead nowhere. To use a different address,
 add `--url http://…` to `ExecStart` with `sudo systemctl edit --full frostikett`.
 
+Each pack can have a **location** such as freezer or cellar. It is printed on the label and filters the list.
+Set the locations, and the usual one for each date preset, in the settings.
+
+**Statistics** at `/stats` count per month how much was stored, used in time, or checked off only after it had expired.
+
+## Backup
+
+The settings page downloads everything as one file and restores it, also on a new SD card right in the setup at the
+“Printer” step. The file contains the credentials for guest Wi-Fi, MQTT and webhook as plain text, so keep it safe.
+The admin password is not included.
+
 ## Network printer
 
 With a 62 mm continuous roll in a Brother QL, computers can print too: the Pi shares the printer as “Frostikett”
@@ -99,14 +112,14 @@ trimmed to its content. If the printer is off or empty, the job is cancelled, no
 | Date | `{"type":"date","preset":"frozen","item":"Minced beef"}` |
 | Name | `{"type":"name","name":"Anna","with_date":true}` |
 | Free text | `{"type":"text","text":"Do not eat!","size":"large"}` |
-| Spoken | `{"type":"voice","text":"Bolognese, frozen"}` |
+| Spoken | `{"type":"voice","text":"Bolognese, frozen, in the cellar"}` |
 | Spice | `{"type":"spice","name":"Paprika","with_date":true}` |
 | Moving box | `{"type":"box","room":"Kitchen","number":"4","content":"Pots"}` |
 | Cable | `{"type":"cable","text":"Router"}` |
 | Guest Wi-Fi | `{"type":"wifi"}` (details from the settings) |
 
-Optional for all: `"copies"` from 1 to 10. For `date`: `days` (shelf life) and `"track": false` (keep off the stock list).
-`size` is `small`, `medium` or `large`. `GET /api/options` lists templates, foods and names, handy for an AI assistant;
+Optional for all: `"copies"` from 1 to 10. For `date`: `days` (shelf life), `place` (location) and `"track": false` (keep off the stock list).
+`size` is `small`, `medium` or `large`. `GET /api/options` lists templates, foods, locations and names, handy for an AI assistant;
 `GET /api/stock` returns the stock. Both need the same token.
 
 Errors come as `{"error": "..."}` with status 400, 401 or 503 (printer). `confirmed: false` means sent but not confirmed:
@@ -129,6 +142,8 @@ The device appears by itself:
 To print, send the webhook JSON to `frostikett/print`. A field `request` of your own comes back in the answer on `frostikett/result`.
 [`home-assistant/frostikett.yaml`](home-assistant/frostikett.yaml) has a script and three automations to start from:
 voice command “Print a label for bolognese, frozen”, daily reminder and problem messages.
+
+The dashboard card “What needs to go?” is in [`home-assistant/card.yaml`](home-assistant/card.yaml).
 
 ## Security
 

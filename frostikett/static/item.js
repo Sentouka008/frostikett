@@ -16,5 +16,15 @@ async function change(url, text) {
 }
 $('use').addEventListener('click', () => change('/stock/use', (n) => n ? t('Abgehakt, noch {count} da.', {count: n}) : t('Abgehakt, nichts mehr da.')));
 $('undo').addEventListener('click', () => change('/stock/undo', () => t('Wieder im Vorrat.')));
+let place = $('place')?.value;
+$('place')?.addEventListener('change', async () => {
+  const wanted = $('place').value;
+  $('place').disabled = true;
+  try {
+    await request('/stock/place', {id: Number(entry.dataset.id), place: wanted});
+    place = wanted;
+    say('message', t('Lagerort gespeichert.'));
+  } catch (error) { $('place').value = place; say('message', error.message, true); } finally { $('place').disabled = false; }
+});
 paint(Number(entry.dataset.count));
 if (!Number(entry.dataset.count)) say('message', t('Schon abgehakt.'));

@@ -2,6 +2,8 @@
 
 # Frostikett
 
+[![Tests](https://github.com/Sentouka008/frostikett/actions/workflows/test.yml/badge.svg)](https://github.com/Sentouka008/frostikett/actions/workflows/test.yml)
+
 <img src="docs/box.svg" align="right" width="200" alt="">
 
 *[English](README.md)*
@@ -91,6 +93,17 @@ Die QR-Codes enthalten die IP des Pi zum Zeitpunkt des Drucks. Ändert sie sich,
 deshalb im Router fest vergeben. Für eine andere Adresse mit
 `sudo systemctl edit --full frostikett` bei `ExecStart` `--url http://…` anhängen.
 
+Jede Packung kann einen **Lagerort** haben, zum Beispiel Gefrierschrank oder Keller. Er steht auf dem Etikett und filtert die
+Liste. Die Orte und den üblichen Ort jeder Vorlage legst du in der Verwaltung fest.
+
+Die **Statistik** unter `/stats` zählt pro Monat, wie viel eingelagert, rechtzeitig verbraucht und erst nach Ablauf abgehakt wurde.
+
+## Sicherung
+
+In der Verwaltung lässt sich alles als eine Datei herunterladen und wieder einspielen, auch auf einer neuen SD-Karte
+gleich in der Einrichtung beim Schritt „Drucker“. Die Datei enthält die Zugangsdaten für Gäste-WLAN, MQTT und Webhook
+im Klartext, also sicher aufbewahren. Das Passwort der Verwaltung ist nicht dabei.
+
 ## Netzwerkdrucker
 
 Mit einer 62-mm-Endlosrolle im Brother QL können auch Computer drucken: Der Drucker erscheint als „Frostikett“ im Netz
@@ -108,14 +121,14 @@ wird der Auftrag abgebrochen und nicht später nachgeholt. Protokoll: `/var/log/
 | Datum | `{"type":"date","preset":"eingefroren","item":"Hackfleisch"}` |
 | Name | `{"type":"name","name":"Anna","with_date":true}` |
 | Freitext | `{"type":"text","text":"Nicht essen!","size":"large"}` |
-| Gesprochen | `{"type":"voice","text":"Bolognese, eingefroren"}` |
+| Gesprochen | `{"type":"voice","text":"Bolognese, eingefroren, im Keller"}` |
 | Gewürz | `{"type":"spice","name":"Paprika","with_date":true}` |
 | Umzugskarton | `{"type":"box","room":"Küche","number":"4","content":"Töpfe"}` |
 | Kabel | `{"type":"cable","text":"Router"}` |
 | Gäste-WLAN | `{"type":"wifi"}` (Zugang aus der Verwaltung) |
 
-Optional überall: `"copies": 1` bis `10`. Bei `date`: `days` (Haltbarkeit) und `"track": false` (nicht in den Vorrat). `size`: `small`, `medium`, `large`.
-`GET /api/options` (gleiches Token) liefert Vorlagen, Lebensmittel und Namen, praktisch für eine KI.
+Optional überall: `"copies": 1` bis `10`. Bei `date`: `days` (Haltbarkeit), `place` (Lagerort) und `"track": false` (nicht in den Vorrat). `size`: `small`, `medium`, `large`.
+`GET /api/options` (gleiches Token) liefert Vorlagen, Lebensmittel, Lagerorte und Namen, praktisch für eine KI.
 `GET /api/stock` liefert den Vorrat.
 Fehler kommen als `{"error": "..."}` mit Status 400, 401 oder 503 (Drucker).
 `confirmed: false` heißt: gesendet, aber nicht bestätigt. Dann nicht automatisch wiederholen.
@@ -138,6 +151,8 @@ Drucken: Auftrag wie beim Webhook als JSON an `frostikett/print`, ein eigenes Fe
 `frostikett/result` zurück. Ein Skript und drei Automationen als Vorlage stehen in
 [`home-assistant/frostikett.de.yaml`](home-assistant/frostikett.de.yaml): Sprachbefehl „Druck ein Etikett: Bolognese, eingefroren“,
 tägliche Erinnerung und Meldung bei Problemen.
+
+Die Dashboard-Karte „Was muss weg?“ steht in [`home-assistant/karte.de.yaml`](home-assistant/karte.de.yaml).
 
 ## Sicherheit
 

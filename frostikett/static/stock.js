@@ -1,4 +1,6 @@
 let last = null, timer;
+const filters = [...document.querySelectorAll('.chips button')];
+let place = '';
 const bar = document.querySelector('.undo');
 function show(text, bad, undo) {
   bar.hidden = false;
@@ -9,11 +11,20 @@ function show(text, bad, undo) {
 }
 function paint(row, count) {
   row.dataset.count = count;
-  row.hidden = count === 0;
+  showRow(row);
   row.querySelector('b').textContent = count > 1 ? ` × ${count}` : '';
+}
+/** Sichtbar ist, was noch da ist und am gewählten Ort liegt. */
+function showRow(row) {
+  row.hidden = row.dataset.count === '0' || Boolean(place && row.dataset.place !== place);
   const section = row.closest('section');
   section.hidden = ![...section.querySelectorAll('.row')].some((r) => !r.hidden);
 }
+filters.forEach((chip) => chip.addEventListener('click', () => {
+  place = chip.dataset.place;
+  filters.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  document.querySelectorAll('.row[data-id]').forEach(showRow);
+}));
 async function change(row, url, action) {
   const buttons = [row.querySelector('.use'), $('undo')];
   buttons.forEach((b) => { b.disabled = true; });

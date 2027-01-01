@@ -6,6 +6,12 @@ function say(id, message, bad = false) {
   $(id).textContent = message;
   $(id).classList.toggle('bad', bad);
 }
+/** Lässt eine Sicherungsdatei auswählen und spielt sie ein. */
+async function restoreBackup(file) {
+  let content;
+  try { content = JSON.parse(await file.text()); } catch { throw new Error(t('Das ist keine gültige Sicherung von Frostikett.')); }
+  await request('/admin/restore', content);
+}
 async function request(url, data) {
   let response;
   try {

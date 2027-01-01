@@ -104,6 +104,16 @@ $('test').addEventListener('click', async () => {
     say('message', result.message, !result.confirmed);
   } catch (error) { say('message', error.message, true); } finally { $('test').disabled = false; }
 });
+$('choose-backup')?.addEventListener('click', () => { $('backup-file').value = ''; $('backup-file').click(); });
+$('backup-file')?.addEventListener('change', async () => {
+  if (!$('backup-file').files.length) return;
+  $('choose-backup').disabled = true;
+  say('message', t('Wird eingespielt …'));
+  try {
+    await restoreBackup($('backup-file').files[0]);
+    location.href = '/';
+  } catch (error) { say('message', error.message, true); $('choose-backup').disabled = false; }
+});
 $('back').addEventListener('click', () => show(current - 1));
 $('setup').addEventListener('submit', async (event) => {
   event.preventDefault();

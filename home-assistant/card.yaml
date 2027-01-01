@@ -1,0 +1,10 @@
+# Dashboard card "What needs to go?". Add a card, choose "Manual" and paste this.
+type: markdown
+title: What needs to go?
+content: |-
+  {% set items = state_attr('sensor.frostikett_expiring', 'items') or [] %}
+  {% for i in items %}
+  - {{ '🔴' if i.days_left < 0 else '🟠' }} **{{ i.item }}**{{ ' × ' ~ i.count if i.count > 1 }}{{ ' · ' ~ i.place if i.place }}: {{ 'expired' if i.days_left < 0 else 'today' if i.days_left == 0 else 'tomorrow' if i.days_left == 1 else 'in ' ~ i.days_left ~ ' days' }}
+  {% else %}
+  {{ 'The label printer is offline.' if states('sensor.frostikett_expiring') in ['unavailable', 'unknown'] else 'Nothing expires soon.' }}
+  {% endfor %}

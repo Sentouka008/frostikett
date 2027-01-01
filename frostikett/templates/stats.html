@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Statistik') }} · Frostikett{% endblock %}
+{% block content %}
+<main class="kitchen item">
+  <a class="back" href="{{ url_for('stock_page') }}">{{ _('Vorrat') }}</a>
+  <header class="top"><h1>{{ _('Statistik') }}</h1></header>
+  {% if stats.rows %}
+  <section aria-labelledby="h-sum"><h2 id="h-sum">{{ _('Letzte 12 Monate') }}</h2>
+    <div class="group">
+      <div class="row"><span>{{ _('Eingelagert') }}</span><span>{{ stats.added }}</span></div>
+      <div class="row"><span>{{ _('Rechtzeitig verbraucht') }}</span><span>{{ stats.used }}{% if stats.percent is not none %} ({{ stats.percent }} %){% endif %}</span></div>
+      <div class="row"><span>{{ _('Erst nach Ablauf abgehakt') }}</span><span>{{ stats.late }}</span></div>
+    </div></section>
+  <section aria-labelledby="h-months"><h2 id="h-months">{{ _('Nach Monat') }}</h2>
+    <div class="group">
+      {% for m in stats.rows %}
+      <div class="row"><span>{{ m.month }}<small>{{ _('{added} eingelagert · {used} verbraucht · {late} abgelaufen', added=m.added, used=m.used, late=m.late) }}</small></span></div>
+      {% endfor %}
+    </div>
+    <p class="note">{{ _('Gezählt werden einzelne Packungen. Als abgelaufen zählt, was erst nach dem Haltbarkeitsdatum abgehakt wurde.') }}</p></section>
+  {% else %}
+  <div class="group"><p class="row">{{ _('Noch nichts gezählt. Die Statistik füllt sich, sobald du Vorrat einlagerst und abhakst.') }}</p></div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -3,12 +3,18 @@
 {% block content %}
 <main class="kitchen stock">
   <a class="back" href="{{ back }}">{{ _('Zurück') }}</a>
-  <header class="top"><h1>{{ _('Vorrat') }}</h1></header>
+  <header class="top"><h1>{{ _('Vorrat') }}</h1><a class="button" href="{{ url_for('stats_page') }}">{{ _('Statistik') }}</a></header>
+  {% if places %}
+  <div class="chips" role="group" aria-label="{{ _('Lagerort') }}">
+    <button type="button" data-place="" aria-pressed="true">{{ _('Alle') }}</button>
+    {% for p in places %}<button type="button" data-place="{{ p }}" aria-pressed="false">{{ p }}</button>{% endfor %}
+  </div>
+  {% endif %}
   {% for name, rows in groups.items() %}
   <section aria-label="{{ _(name) }}"><h2>{{ _(name) }}</h2>
     <div class="group">
       {% for e in rows %}
-      <div class="row" data-id="{{ e.id }}" data-count="{{ e.count }}"><span>{{ e.item }}<b>{% if e.count > 1 %} × {{ e.count }}{% endif %}</b><small>{% if e.until %}{{ e.left }} · {% endif %}{{ e.since }} · {{ _('Nr. {number}', number=e.id)|replace(' ', ' ') }}</small></span>
+      <div class="row" data-id="{{ e.id }}" data-count="{{ e.count }}" data-place="{{ e.place }}"><span>{{ e.item }}<b>{% if e.count > 1 %} × {{ e.count }}{% endif %}</b><small>{% if e.until %}{{ e.left }} · {% endif %}{{ e.since }}{% if e.place %} · {{ e.place }}{% endif %} · {{ _('Nr. {number}', number=e.id)|replace(' ', ' ') }}</small></span>
         <button type="button" class="use" aria-label="{{ _('{item}, Nr. {number}: verbraucht', item=e.item, number=e.id) }}">{{ _('Verbraucht') }}</button></div>
       {% endfor %}
     </div></section>

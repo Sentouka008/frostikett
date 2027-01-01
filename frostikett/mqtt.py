@@ -7,6 +7,7 @@ import time
 
 import paho.mqtt.client as mqtt
 
+from . import __version__
 from .i18n import Text, UserError, tr
 from .labels import LabelError
 from .printer import PrinterMissing
@@ -35,7 +36,7 @@ def discovery(language, model, stock_on=True):
         stock = {key: {"platform": "sensor"} for key in stock}
     return {
         "device": {"identifiers": ["frostikett"], "name": tr(language, "Etikettendrucker"), "model": model},
-        "origin": {"name": "Frostikett", "url": "https://github.com/Sentouka008/frostikett"},
+        "origin": {"name": "Frostikett", "sw": __version__, "url": "https://github.com/Sentouka008/frostikett"},
         "availability_topic": ONLINE,
         "components": {
             "problem": part("binary_sensor", "problem", "Problem", PRINTER, device_class="problem",
@@ -51,8 +52,8 @@ def summary(rows):
     """Anzahl und Liste; gekürzt, weil Home Assistant höchstens 16 KB Attribute speichert."""
     return {"count": sum(r["count"] for r in rows),
             "items": [{"id": r["id"], "item": r["item"], "count": r["count"],
-                       "best_before": r["until"], "days_left": r["days_left"]} for r in rows[:60]],
-            "text": "\n".join(f"{r['item']}: {r['left'][0].lower() + r['left'][1:]}" for r in rows[:15])}
+                       "place": r["place"], "best_before": r["until"], "days_left": r["days_left"]} for r in rows[:60]],
+            "text": "\n".join(f"{r['item']}{' (' + r['place'] + ')' if r['place'] else ''}: {r['left'][0].lower() + r['left'][1:]}" for r in rows[:15])}
 
 
 class Bridge:

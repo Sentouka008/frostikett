@@ -1,1 +1,2 @@
-"""Etikettendruck für den Brother QL-700."""
+"""Etiketten für die Küche, direkt vom Handy."""
+__version__ = "1.0.0"

@@ -1,10 +1,12 @@
 """Weboberfläche und Schnittstelle."""
 import base64
 import io
+import json
 import re
 import secrets
 import threading
 import time
+from datetime import date
 from functools import wraps
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from PIL import Image
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from . import __version__, backup
 from .i18n import EN, LANGUAGES, UserError, tr
 from .labels import MAX_COPIES, MAX_HEIGHT, WIDTH, LabelError, parse_days
 from .printer import PrinterError, cups_printers
@@ -112,7 +115,7 @@ def create_app(desk, bridge=None):
         if not store.get("password"):
             return redirect(url_for("setup"))
         return render_template("index.html", presets=store.get("presets"), stock_on=stock_on(),
-                               foods=store.get("foods") if stock_on() else [], names=store.get("names"), max_copies=MAX_COPIES,
+                               foods=store.get("foods") if stock_on() else [], places=store.get("places"), names=store.get("names"), max_copies=MAX_COPIES,
                                wifi=store.get("wifi")["ssid"], stock=len(desk.stock()))
 
     @app.post("/print")
@@ -132,13 +135,24 @@ def create_app(desk, bridge=None):
         if not stock_on():
             return redirect(url_for("index"))
         back = url_for("admin") if request.args.get("from") == "admin" else url_for("index")
-        return render_template("stock.html", groups=desk.stock_groups(), back=back)
+        groups = desk.stock_groups()
+        used = {e["place"] for rows in groups.values() for e in rows}
+        order = store.get("places")
+        places = sorted(used - {""}, key=lambda p: (order.index(p) if p in order else len(order), p))
+        return render_template("stock.html", groups=groups, back=back, places=places if len(used) > 1 else [])
+
+    @app.get("/stats")
+    def stats_page():
+        return render_template("stats.html", stats=desk.stats()) if stock_on() else redirect(url_for("index"))
 
     @app.get("/v/<int:number>")
     def stock_item(number):
         # Das Scannen allein ändert nichts, erst der Knopf.
         entry = desk.find_stock(number)
-        return render_template("item.html", entry=entry, number=number,
+        places = store.get("places")
+        if entry and entry["place"] and entry["place"] not in places:
+            places.append(entry["place"])
+        return render_template("item.html", entry=entry, number=number, places=places,
                                stock_on=stock_on()), 200 if entry else 404
 
     @app.post("/stock/use")
@@ -151,6 +165,11 @@ def create_app(desk, bridge=None):
         number, count = number_from(body())
         return jsonify(desk.change_stock(number, count))
 
+    @app.post("/stock/place")
+    def stock_place():
+        data = body()
+        return jsonify(desk.move_stock(number_from(data)[0], data.get("place")))
+
     # Schnittstelle für Home Assistant, lokale KI usw.
     @app.post("/api/print")
     @token_only
@@ -161,7 +180,7 @@ def create_app(desk, bridge=None):
     @token_only
     def api_options():
         return jsonify(types=["date", "name", "text", "wifi", "spice", "box", "cable", "voice"],
-                       presets=store.get("presets"), foods=store.get("foods"),
+                       presets=store.get("presets"), foods=store.get("foods"), places=store.get("places"),
                        names=store.get("names"), sizes=["small", "medium", "large"],
                        max_copies=MAX_COPIES)
 
@@ -196,7 +215,7 @@ def create_app(desk, bridge=None):
         fresh = not store.get("password")
         if not fresh and not logged_in():
             return redirect(url_for("admin"))
-        return render_template("setup.html", fresh=fresh, data={} if fresh else {
+        return render_template("setup.html", fresh=fresh, can_restore=not store.get("setup"), data={} if fresh else {
             "stock_on": stock_on(), "soon": store.get("soon"), "names": store.get("names"),
             "wifi": store.get("wifi"), "mqtt": mqtt_settings()})
 
@@ -231,7 +250,8 @@ def create_app(desk, bridge=None):
             return render_template("login.html")
         if not store.get("setup"):
             return redirect(url_for("setup"))
-        return render_template("admin.html", data={
+        return render_template("admin.html", version=__version__, data={
+            "places": store.get("places"),
             "stock_on": stock_on(),
             "presets": store.get("presets"), "names": store.get("names"), "foods": store.get("foods"),
             "soon": store.get("soon"), "wifi": store.get("wifi"),
@@ -264,6 +284,46 @@ def create_app(desk, bridge=None):
     def status():
         return jsonify(ok=True, message=desk.printer_state())
 
+    def known_place(name):
+        if name and name not in store.get("places"):
+            raise LabelError("Unbekannter Lagerort „{name}“. Möglich: {known}", name=str(name)[:40],
+                             known=", ".join(store.get("places")))
+        return name or ""
+
+    @app.get("/admin/backup")
+    @admin_only
+    def save_backup():
+        text = json.dumps(backup.dump(store), ensure_ascii=False, indent=1)
+        return app.response_class(text, mimetype="application/json", headers={
+            "Content-Disposition": f'attachment; filename="frostikett-{date.today().isoformat()}.json"',
+            "Cache-Control": "no-store"})
+
+    @app.post("/admin/restore")
+    @admin_only
+    def restore_backup():
+        """Ersetzt alles außer dem Passwort der Verwaltung."""
+        store.set(**backup.load(body(), store), setup=True)
+        desk.use_printer(store.get("printer"))
+        if bridge:
+            bridge.restart()
+        return jsonify(ok=True)
+
+    @app.post("/admin/places")
+    @admin_only
+    def save_places():
+        places = body().get("places")
+        if not isinstance(places, list) or not all(isinstance(p, str) for p in places):
+            raise LabelError("Ungültige Liste der Lagerorte.")
+        places = list({p.strip().casefold(): p.strip() for p in places if p.strip()}.values())
+        if len(places) > 30 or any(len(p) > 40 for p in places):
+            raise LabelError("Höchstens 30 Lagerorte mit je 40 Zeichen.")
+        presets = store.get("presets")
+        for preset in presets:
+            if preset.get("place") not in places:
+                preset["place"] = ""
+        store.set(places=places, presets=presets)
+        return jsonify(ok=True, places=places, presets=presets)
+
     @app.post("/admin/presets")
     @admin_only
     def save_presets():
@@ -294,7 +354,7 @@ def create_app(desk, bridge=None):
                 key, number = f"{base}-{number}", number + 1
             used.add(key)
             result.append({"id": key, "title": title, "button": button, "days": days,
-                           "color": color})
+                           "color": color, "place": known_place(row.get("place", ""))})
         # Lebensmittel ohne Vorlage auf die erste umhängen, sonst ließen sie sich nicht drucken.
         foods = store.get("foods")
         for food in foods:

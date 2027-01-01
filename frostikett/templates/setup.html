@@ -23,6 +23,10 @@
         <div class="row"><span>{{ _('Probedruck') }}</span><button type="button" id="test" disabled>{{ _('Drucken') }}</button></div>
       </div>
       {% include "_printer.html" %}
+      {% if can_restore %}
+      <div class="group"><div class="row"><span>{{ _('Schon eine Sicherung?') }}<small>{{ _('Überspringt den Rest der Einrichtung') }}</small></span><button type="button" id="choose-backup">{{ _('Datei auswählen …') }}</button></div></div>
+      <input type="file" id="backup-file" accept=".json,application/json" aria-label="{{ _('Sicherung einspielen') }}" hidden>
+      {% endif %}
     </section>
 
     <section data-step="stock" hidden>

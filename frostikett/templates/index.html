@@ -20,7 +20,7 @@
       <fieldset class="group">
         <legend class="sr">{{ _('Vorlage') }}</legend>
         {% for p in presets %}
-        <label class="row choice"><input type="radio" name="preset" value="{{ p.id }}" data-color="{{ p.color or 'green' }}"{% if loop.first %} checked{% endif %}>
+        <label class="row choice"><input type="radio" name="preset" value="{{ p.id }}" data-place="{{ p.place if p.place in places else '' }}" data-color="{{ p.color or 'green' }}"{% if loop.first %} checked{% endif %}>
           <i class="dot" data-color="{{ p.color or 'green' }}"></i><span>{{ p.button }}{% if p.days %}<small>{{ _('1 Tag haltbar') if p.days == 1 else _('{days} Tage haltbar', days=p.days) }}</small>{% endif %}</span></label>
         {% endfor %}
       </fieldset>
@@ -28,6 +28,9 @@
         <label class="row field"><span>{{ _('Inhalt') }}</span><input id="item" maxlength="80" placeholder="{{ _('Optional, z. B. Hackfleisch') }}" autocomplete="off" enterkeyhint="done"></label>
         {% if stock_on %}
         <label class="row field"><span>{{ _('Haltbar') }}</span><input id="days" type="number" inputmode="numeric" min="0" max="3650" placeholder="{{ _('Tage, sonst wie Vorlage') }}" autocomplete="off" enterkeyhint="done"></label>
+        {% if places %}
+        <label class="row field" id="place-row" hidden><span>{{ _('Lagerort') }}</span><select id="place"><option value="">{{ _('Keiner') }}</option>{% for p in places %}<option>{{ p }}</option>{% endfor %}</select></label>
+        {% endif %}
         <label class="row" id="track-row" hidden><span>{{ _('In den Vorrat') }}<small>{{ _('Mit QR-Code zum Abhaken') }}</small></span><input type="checkbox" role="switch" id="track" checked></label>
         {% endif %}
       </div>

@@ -72,7 +72,7 @@ body:has(.dock)::before{content:"";position:fixed;inset:0;z-index:-1;
   background:radial-gradient(90% 46% at 15% 0,color-mix(in srgb,var(--accent) var(--wash),transparent),transparent),
     radial-gradient(110% 42% at 85% 100%,color-mix(in srgb,var(--accent) calc(var(--wash)*1.6),transparent),transparent)}
 .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--accent);order:1}
-.preset select{font:inherit;font-size:1rem;color:var(--ink);background:none;min-height:max(2.2rem,36px);border:1px solid var(--muted);border-left:10px solid var(--accent);border-radius:8px;padding:4px 8px}.preset label:nth-child(4){flex:0 1 8rem}
+.preset select{font:inherit;font-size:1rem;color:var(--ink);background:none;min-height:max(2.2rem,36px);border:1px solid var(--muted);border-left:10px solid var(--accent);border-radius:8px;padding:4px 8px}.preset label:nth-child(4){flex:0 1 8rem}.preset .place{border-left-width:1px}
 
 /* Kopfzeile, Schnellauswahl, Vorrat */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:14px}.top h1{margin:0;min-width:0;overflow-wrap:anywhere}

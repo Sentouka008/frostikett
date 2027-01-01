@@ -10,6 +10,7 @@
   <div class="group" id="entry" data-id="{{ entry.id }}" data-count="{{ entry.count }}" data-copies="{{ entry.copies }}">
     <div class="row"><span>{{ entry.title or _('Gedruckt') }}</span><span>{{ entry.printed_text }}</span></div>
     {% if entry.until %}<div class="row"><span>{{ _('Haltbar bis') }}<small>{{ entry.left }}</small></span><span>{{ entry.until_text }}</span></div>{% endif %}
+    {% if places %}<label class="row"><span>{{ _('Lagerort') }}</span><select id="place"><option value="">{{ _('Keiner') }}</option>{% for p in places %}<option{% if p == entry.place %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>{% endif %}
     <div class="row"><span>{{ _('Noch da') }}</span><output id="left">{{ _('{count} von {copies}', count=entry.count, copies=entry.copies) }}</output></div>
   </div>
   <p id="message" class="message" role="status"></p>

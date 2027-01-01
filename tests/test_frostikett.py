@@ -567,3 +567,102 @@ def test_same_label_as_before():
     """Auf der 62-mm-Rolle bleibt das Aussehen unverändert."""
     image = render(build_label({"type": "date", "item": "Hackfleisch", "preset": "eingefroren"}, DEFAULT_PRESETS, today=DAY), ROLL_62)
     assert image.size == (696, 322)
+
+
+# Lagerort, Statistik, Sicherung
+
+def test_places(client, store):
+    job = {"type": "date", "preset": "eingefroren", "item": "Hack"}
+    assert "Gefrierschrank" in client.post("/preview", json=job).json["text"]
+    assert "Gefrierschrank" not in client.post("/preview", json={**job, "item": ""}).json["text"]
+    assert client.post("/print", json={**job, "place": "keller"}).status_code == 200
+    assert store.get("stock")[0]["place"] == "Keller"
+    assert client.post("/print", json={**job, "place": "Garage"}).status_code == 400
+    assert client.post("/print", json={**job, "place": ["Keller"]}).status_code == 400
+    assert client.post("/stock/place", json={"id": 1, "place": "Kühlschrank"}).status_code == 200
+    assert client.post("/stock/place", json={"id": 9, "place": ""}).status_code == 400
+    assert "Kühlschrank" in client.get("/stock").text and "selected>Kühlschrank" in client.get("/v/1").text
+    assert client.post("/admin/places", json={"places": []}).status_code == 401
+    login(client)
+    saved = client.post("/admin/places", json={"places": [" Garage ", "garage", "Keller", ""]}).json
+    assert saved["places"] == ["garage", "Keller"]
+    assert all(p["place"] == "" for p in saved["presets"])      # gelöschte Orte verschwinden aus den Vorlagen
+    assert store.get("stock")[0]["place"] == "Kühlschrank"      # aber nicht aus dem Vorrat
+    assert client.get("/v/1").status_code == 200
+
+
+@pytest.mark.parametrize("text, item, place", [
+    ("Bolognese, eingefroren, im Keller", "Bolognese", "Keller"), ("Suppe Kühlschrank", "Suppe", "Kühlschrank"),
+    ("Hack in den Gefrierschrank", "Hack", "Gefrierschrank"), ("Kellerbier", "Kellerbier", None), ("Keller", "Keller", None)])
+def test_spoken_place(text, item, place):
+    job = parse_spoken(text, DEFAULT_PRESETS, ["Gefrierschrank", "Kühlschrank", "Keller"])
+    assert (job["item"], job.get("place")) == (item, place)
+
+
+def test_stats(client, store):
+    assert client.get("/stats").status_code == 200
+    desk = Desk(store, None)
+    store.add_stock({"id": 1, "item": "Hack", "title": "", "printed": "2020-01-01", "until": "2020-02-01", "count": 2, "copies": 2})
+    store.add_stock({"id": 2, "item": "Brot", "title": "", "printed": "2020-01-01", "until": None, "count": 3, "copies": 3})
+    for number in (1, 2, 2, 2, 2):       # einmal öfter als vorhanden zählt nicht
+        store.change_stock(number, -1)
+    store.change_stock(2, 1)
+    total = desk.stats()
+    assert (total["added"], total["used"], total["late"], total["percent"]) == (5, 2, 1, 67)
+    store.change_stock(1, 1)
+    store.change_stock(1, 1)
+    assert desk.stats()["late"] == 0
+    assert "100 %" in client.get("/stats").text
+
+
+def test_backup(client, store, tmp_path):
+    client.post("/print", json={"type": "date", "preset": "eingefroren", "item": "Hack", "copies": 2})
+    client.post("/print", json={"type": "text", "text": "Hallo"})
+    client.post("/print", json={"type": "box", "room": "Küche"})
+    client.post("/stock/use", json={"id": 1})
+    assert client.get("/admin/backup").status_code == 401
+    assert client.post("/admin/restore", json={}).status_code == 401
+    login(client)
+    answer = client.get("/admin/backup")
+    assert "attachment" in answer.headers["Content-Disposition"]
+    saved = json.loads(answer.data)
+    assert store.get("secret") not in answer.text and store.get("password") not in answer.text
+
+    (tmp_path / "neu").mkdir()
+    fresh = Store(tmp_path / "neu")
+    other = create_app(Desk(fresh, SimulatedPrinter(tmp_path / "y.png"))).test_client()
+    other.post("/setup/password", json={"password": "anderes123"})
+    password = fresh.get("password")
+    assert other.post("/admin/restore", json=saved).status_code == 200
+    assert fresh.get("password") == password and fresh.get("setup")
+    for key in saved["data"]:
+        assert fresh.get(key) == store.get(key), key
+    assert other.get("/admin").status_code == 200 and "Hack" in other.get("/stock").text
+    # Eine ältere Sicherung darf keine Nummer zurückholen, die schon auf einem Etikett steht.
+    store.set(stock_number=50)
+    assert client.post("/admin/restore", json=saved).status_code == 200
+    assert store.get("stock_number") == 50
+
+
+@pytest.mark.parametrize("change", [
+    {"presets": []}, {"presets": None}, {"stock": [{"id": 1}]}, {"stock": "x"}, {"history": [{"id": 1}]},
+    {"soon": "3"}, {"stats": {"x": {}}}, {"printer": {}}, {"printer": {"type": "cups", "queue": "-x", "size": "a"}},
+    {"foods": [{"name": "a", "preset": "fehlt", "days": 1}]}, {"language": "xx"}, {"token": "kurz"}, {"mqtt": []}])
+def test_bad_backup_changes_nothing(client, store, change):
+    login(client)
+    before, saved = json.dumps(store._data), json.loads(client.get("/admin/backup").data)
+    saved["data"].update(change)
+    assert client.post("/admin/restore", json=saved).status_code == 400
+    assert client.post("/admin/restore", json={"frostikett": 99, "data": {}}).status_code == 400
+    assert json.dumps(store._data) == before
+
+
+def test_old_file_gets_places(tmp_path):
+    for language, wanted in (("de", "Gefrierschrank"), ("en", "Freezer")):
+        presets = [{k: v for k, v in p.items() if k != "place"} for p in
+                   (ENGLISH["presets"] if language == "en" else DEFAULT_PRESETS)]
+        folder = tmp_path / language
+        folder.mkdir()
+        (folder / "frostikett.json").write_text(json.dumps({"language": language, "presets": presets}))
+        store = Store(folder)
+        assert wanted in store.get("places") and store.get("presets")[1]["place"] == wanted

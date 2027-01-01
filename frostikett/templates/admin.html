@@ -39,6 +39,12 @@
     <p class="message" id="presets-message" role="status"></p>
     <div class="actions"><button id="add-preset">{{ _('Vorlage hinzufügen') }}</button><button class="primary" id="save-presets" disabled>{{ _('Vorlagen speichern') }}</button></div></section>
 
+  <section aria-labelledby="h-places" id="places-section"><h2 id="h-places">{{ _('Lagerorte') }}</h2>
+    <div class="group"><textarea id="places" rows="4" aria-labelledby="h-places" aria-describedby="places-note" placeholder="{{ _('Gefrierschrank') }}"></textarea></div>
+    <p class="note" id="places-note">{{ _('Ein Ort pro Zeile. Bei jeder Datumsvorlage kannst du den üblichen Ort einstellen.') }}</p>
+    <p class="message" id="places-message" role="status"></p>
+    <div class="actions"><button class="primary" id="save-places" disabled>{{ _('Lagerorte speichern') }}</button></div></section>
+
   <section aria-labelledby="h-names"><h2 id="h-names">{{ _('Namen') }}</h2>
     <div class="group"><textarea id="names" rows="5" aria-labelledby="h-names" aria-describedby="names-note" placeholder="Anna"></textarea></div>
     <p class="note" id="names-note">{{ _('Ein Name pro Zeile. Die Namen stehen auf der Druckseite zur Auswahl.') }}</p>
@@ -78,6 +84,15 @@
     <pre id="example" tabindex="0" aria-label="{{ _('Beispielaufruf') }}"></pre>
     <div class="actions"><button id="new-token" class="danger">{{ _('Token ersetzen …') }}</button></div></section>
 
+  <section aria-labelledby="h-backup"><h2 id="h-backup">{{ _('Sicherung') }}</h2>
+    <div class="group">
+      <div class="row"><span>{{ _('Alles herunterladen') }}<small>{{ _('Vorrat, Statistik, Verlauf und Einstellungen') }}</small></span><a class="button" href="{{ url_for('save_backup') }}" download>{{ _('Herunterladen') }}</a></div>
+      <div class="row"><span>{{ _('Sicherung einspielen') }}<small>{{ _('Ersetzt den jetzigen Stand') }}</small></span><button id="choose-backup">{{ _('Datei auswählen …') }}</button></div>
+    </div>
+    <input type="file" id="backup-file" accept=".json,application/json" aria-label="{{ _('Sicherung einspielen') }}" hidden>
+    <p class="note">{{ _('Die Datei enthält die Zugangsdaten für Gäste-WLAN, MQTT und Webhook im Klartext. Bewahre sie sicher auf. Das Passwort der Verwaltung ist nicht dabei.') }}</p>
+    <p class="message" id="backup-message" role="status"></p></section>
+
   <section aria-labelledby="h-password"><h2 id="h-password">{{ _('Passwort') }}</h2>
     <form id="password-form">
       <div class="group">
@@ -87,7 +102,15 @@
       <p class="message" id="password-message" role="status"></p>
       <div class="actions"><a class="button" href="{{ url_for('setup') }}">{{ _('Einrichtung erneut öffnen') }}</a><button>{{ _('Passwort ändern') }}</button></div>
     </form></section>
+  <p class="note">Frostikett {{ version }}</p>
 </main>
+<dialog id="backup-dialog" class="glass" aria-labelledby="backup-title">
+  <form method="dialog">
+    <h2 id="backup-title">{{ _('Sicherung einspielen?') }}</h2>
+    <p>{{ _('Vorrat, Statistik, Verlauf und Einstellungen werden durch den Stand aus der Datei ersetzt. Das lässt sich nicht rückgängig machen.') }}</p>
+    <div class="actions"><button value="cancel" autofocus>{{ _('Abbrechen') }}</button><button value="restore" class="danger">{{ _('Einspielen') }}</button></div>
+  </form>
+</dialog>
 <dialog id="token-dialog" class="glass" aria-labelledby="dialog-title">
   <form method="dialog">
     <h2 id="dialog-title">{{ _('Token ersetzen?') }}</h2>

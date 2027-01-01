@@ -55,6 +55,12 @@ for (const h of data.history) {
 }
 if (!data.history.length) $('history').append(make('div', t('Gedruckte Etiketten erscheinen hier.'), 'row'));
 
+let places = data.places;
+/** Auswahl der Lagerorte; ein gelöschter Ort wird zu „Keiner“. */
+function fillPlaces(select, value) {
+  select.replaceChildren(new Option(t('Keiner'), ''), ...places.map((p) => new Option(p, p)));
+  select.value = places.includes(value) ? value : '';
+}
 const colors = {green: t('Grün'), blue: t('Blau'), orange: t('Orange'), purple: t('Violett'), pink: t('Pink'), teal: t('Türkis')};
 const presetsChanged = () => { $('save-presets').disabled = false; say('presets-message', ''); };
 function addPreset(p) {
@@ -73,6 +79,9 @@ function addPreset(p) {
   select.addEventListener('change', paint);
   paint();
   colorBox.append(select); row.append(colorBox);
+  const placeBox = make('label', t('Lagerort')), place = make('select', '', 'place');
+  fillPlaces(place, p.place);
+  placeBox.append(place); row.append(placeBox);
   if (p.id) row.append(button(t('Link kopieren'), () => run('presets-message', async () => {
     copy(`${location.origin}/?preset=${p.id}`);
     say('presets-message', t('Link für „{name}“ kopiert.', {name: p.button}));
@@ -111,6 +120,7 @@ $('foods').addEventListener('input', foodsChanged);
 function showStock(on) {
   $('stock-on').checked = on;
   $('foods-section').hidden = !on;
+  $('places-section').hidden = !on;
   $('stock-link').hidden = !on;
 }
 $('stock-on').addEventListener('change', () => run('stock-message', async () => {
@@ -144,7 +154,7 @@ $('save-presets').addEventListener('click', () => run('presets-message', async (
   const rows = [...$('presets').children].map((row) => {
     const [name, title, days] = row.querySelectorAll('input');
     return {id: row.dataset.id, button: name.value, title: title.value, days: Number(days.value),
-      color: row.querySelector('select').value};
+      color: row.querySelector('select').value, place: row.querySelector('.place').value};
   });
   const open = $('save-foods').disabled ? null : readFoods();   // Ungespeichertes behalten
   const saved = await request('/admin/presets', {presets: rows});
@@ -153,6 +163,18 @@ $('save-presets').addEventListener('click', () => run('presets-message', async (
   showFoods(open || saved.foods);
   if (open) foodsChanged();
   say('presets-message', t('Vorlagen gespeichert.'));
+}));
+
+$('places').value = places.join('\n');
+$('places').addEventListener('input', () => { $('save-places').disabled = false; say('places-message', ''); });
+$('save-places').addEventListener('click', () => run('places-message', async () => {
+  const saved = await request('/admin/places', {places: $('places').value.split('\n')});
+  places = saved.places;
+  presets = saved.presets;
+  $('places').value = places.join('\n');
+  document.querySelectorAll('.place').forEach((select) => fillPlaces(select, select.value));
+  $('save-places').disabled = true;
+  say('places-message', t('Lagerorte gespeichert.'));
 }));
 
 $('names').value = data.names.join('\n');
@@ -184,6 +206,22 @@ $('token-dialog').addEventListener('close', () => {
   run('token-message', async () => {
     $('token').value = (await request('/admin/token', {})).token;
     say('token-message', t('Token ersetzt. Trage es jetzt in Home Assistant und den anderen Diensten ein.'));
+  });
+});
+
+$('choose-backup').addEventListener('click', () => { $('backup-file').value = ''; $('backup-file').click(); });
+$('backup-file').addEventListener('change', () => {
+  if (!$('backup-file').files.length) return;
+  $('backup-dialog').returnValue = '';
+  $('backup-dialog').showModal();
+});
+$('backup-dialog').addEventListener('close', () => {
+  if ($('backup-dialog').returnValue !== 'restore') return;
+  run('backup-message', async () => {
+    say('backup-message', t('Wird eingespielt …'));
+    await restoreBackup($('backup-file').files[0]);
+    say('backup-message', t('Sicherung eingespielt. Die Seite lädt neu …'));
+    setTimeout(() => location.reload(), 1200);
   });
 });
 

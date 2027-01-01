@@ -4,7 +4,7 @@ import socket
 from datetime import date, datetime
 
 from .labels import (DATE, LabelError, build_label, date_label, parse_copies, parse_spoken,
-                     plan_date, render, uses_today)
+                     plan_date, render, uses_today, MONTH)
 from .i18n import UserError, tr
 from .printer import PrinterError, make_printer
 
@@ -62,13 +62,27 @@ class Desk:
     def _plan(self, job):
         """Datumsauftrag als Plan, sonst None. Der Plan sagt, ob das Etikett in den Vorrat kommt."""
         if job.get("type") == "voice":
-            job = {**parse_spoken(job.get("text"), self.store.get("presets")),
-                   **({"track": job["track"]} if "track" in job else {})}
+            job = {**parse_spoken(job.get("text"), self.store.get("presets"), self.store.get("places")),
+                   **{key: job[key] for key in ("track", "place") if key in job}}
         if job.get("type") != "date":
             return None
         plan = plan_date(job, self.store.get("presets"), self._foods())
         plan["track"] = self.store.get("stock_on") and bool(plan["item"]) and job.get("track", True) is not False
+        places = self.store.get("places")
+        if job.get("place") is not None:
+            plan["place"] = self._place(job["place"])
+        elif plan["place"] not in places:
+            plan["place"] = ""
         return plan
+
+    def _place(self, wanted):
+        """Lagerort in der gespeicherten Schreibweise; leer heißt keiner."""
+        places = self.store.get("places")
+        name = wanted.strip() if isinstance(wanted, str) else None
+        found = "" if name == "" else next((p for p in places if name and p.casefold() == name.casefold()), None)
+        if found is None:
+            raise LabelError("Unbekannter Lagerort „{name}“. Möglich: {known}", name=str(wanted)[:40], known=", ".join(places))
+        return found
 
     def _label(self, job, plan, number):
         if plan is None:
@@ -98,7 +112,7 @@ class Desk:
                 "id": number, "item": plan["item"], "title": plan["title"],
                 "printed": plan["printed"].isoformat(),
                 "until": plan["until"].isoformat() if plan["until"] else None,
-                "count": copies, "copies": copies})
+                "count": copies, "copies": copies, "place": plan["place"], "log": []})
             result["stock"] = number
             self.changed()
         return result
@@ -153,7 +167,8 @@ class Desk:
         else:
             left = self.t({0: "Läuft heute ab", 1: "Läuft morgen ab"}.get(days, "Läuft in {days} Tagen ab"), days=days)
         printed = date.fromisoformat(entry["printed"]).strftime(DATE[self.language])
-        return {**entry, "days_left": days, "left": left,
+        entry = {key: value for key, value in entry.items() if key != "log"}
+        return {"place": "", **entry, "days_left": days, "left": left,
                 "since": f"{entry['title'] or self.t('Gedruckt')} {printed}", "printed_text": printed,
                 "until_text": until.strftime(DATE[self.language]) if until else None}
 
@@ -188,3 +203,17 @@ class Desk:
             raise LabelError("Dieses Etikett steht nicht im Vorrat.")
         self.changed()
         return {"ok": True, "count": entry["count"], "item": entry["item"]}
+
+    def move_stock(self, number, place):
+        if self.store.move_stock(number, self._place(place)) is None:
+            raise LabelError("Dieses Etikett steht nicht im Vorrat.")
+        self.changed()
+        return {"ok": True}
+
+    def stats(self):
+        """Die letzten zwölf Monate, neueste zuerst, und ihre Summe."""
+        rows = [{"month": date.fromisoformat(month + "-01").strftime(MONTH[self.language]), **row}
+                for month, row in sorted(self.store.get("stats").items(), reverse=True)[:12]]
+        total = {key: sum(row[key] for row in rows) for key in ("added", "used", "late")}
+        done = total["used"] + total["late"]
+        return {"rows": rows, **total, "percent": round(100 * total["used"] / done) if done else None}
