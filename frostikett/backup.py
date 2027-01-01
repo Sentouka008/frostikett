@@ -73,7 +73,7 @@ def _history(row):
         return [_text(text, 300), size]
     entry = {"id": _whole(row["id"], 1, 10**9), "time": _text(row["time"], 40),
              "lines": _rows(row["lines"], 300, line), "copies": _whole(row["copies"], 1, MAX_COPIES),
-             "source": _text(row["source"], 40), "image": _flag(row["image"])}
+             "source": _text(row["source"], 40), "image": _flag(row.get("image", False))}     # fehlt in ganz alten Einträgen
     if "beside" in row:
         entry["beside"] = _rows(row["beside"], 20, line)
     if "qr" in row:

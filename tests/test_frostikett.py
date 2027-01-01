@@ -666,3 +666,14 @@ def test_old_file_gets_places(tmp_path):
         (folder / "frostikett.json").write_text(json.dumps({"language": language, "presets": presets}))
         store = Store(folder)
         assert wanted in store.get("places") and store.get("presets")[1]["place"] == wanted
+
+
+def test_backup_with_oldest_entries(client, store):
+    """Einträge aus den ersten Versionen haben noch nicht alle Felder."""
+    old = {"id": 1, "time": "01.01.2027 10:00", "lines": [["Hack", "medium"]], "copies": 1, "source": "Küche"}
+    stock = {"id": 1, "item": "Hack", "title": "", "printed": "2027-01-01", "until": None, "count": 1, "copies": 1}
+    store.set(history=[old], stock=[stock])
+    login(client)
+    assert client.post("/admin/restore", json=json.loads(client.get("/admin/backup").data)).status_code == 200
+    assert store.get("history")[0]["lines"] == old["lines"] and "Hack" in client.get("/stock").text
+    assert client.get("/admin").status_code == 200
