@@ -12,6 +12,10 @@ Kitchen labels from your phone: tap an NFC sticker, see the label, print it. Pri
 checked off by QR code. Home Assistant reminds you before something expires. Runs on its own on a Raspberry Pi,
 in English or German.
 
+[![Watch the video (42 seconds)](docs/video.jpg)](https://github.com/Sentouka008/frostikett/releases/download/v1.0.1/frostikett-video-en.mp4)
+
+*[Watch the video (42 seconds)](https://github.com/Sentouka008/frostikett/releases/download/v1.0.1/frostikett-video-en.mp4)*
+
 ![Print page with quick picks, moving box, stock list and setup](docs/preview.png)
 
 You need a label printer and a Raspberry Pi with Wi-Fi (tested with a Pi 3 A+ and Raspberry Pi OS Lite, 64-bit).

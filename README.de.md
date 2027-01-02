@@ -12,6 +12,10 @@ Etiketten für die Küche: NFC-Sticker mit dem Handy scannen, Etikett in der Vor
 Was gedruckt wurde, steht im Vorrat und lässt sich per QR-Code abhaken. Home Assistant erinnert, bevor etwas abläuft.
 Läuft eigenständig auf einem Raspberry Pi, auf Deutsch oder Englisch.
 
+[![Video ansehen (42 Sekunden)](docs/video.de.jpg)](https://github.com/Sentouka008/frostikett/releases/download/v1.0.1/frostikett-video-de.mp4)
+
+*[Video ansehen (42 Sekunden)](https://github.com/Sentouka008/frostikett/releases/download/v1.0.1/frostikett-video-de.mp4)*
+
 ![Druckseite mit Schnellauswahl, Umzugskarton, Vorratsliste und Einrichtung](docs/preview.de.png)
 
 Gebraucht werden ein Etikettendrucker und ein Raspberry Pi mit WLAN (getestet mit einem Pi 3 A+
