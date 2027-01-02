@@ -79,7 +79,7 @@ die dafür im Router fest vergeben sein muss:
 | `http://IP/?tab=more&kind=box` | Umzugskarton (`spice`, `cable`, `wifi` für Gewürz, Kabel, Gäste-WLAN) |
 | `http://IP/stock` | Vorratsliste |
 
-Das Scannen allein druckt nie, erst der Knopf „Drucken“.
+Das Scannen dieser Sticker druckt nie von selbst, erst der Knopf „Drucken“. Drucken direkt beim Scannen: siehe [Home Assistant](#home-assistant).
 
 ## Vorrat
 
@@ -152,9 +152,18 @@ Das Gerät „Etikettendrucker“ erscheint von selbst:
 | `sensor.frostikett_expiring` | Anzahl bald ablaufender und abgelaufener Packungen, fertiger Text als Attribut `text` |
 
 Drucken: Auftrag wie beim Webhook als JSON an `frostikett/print`, ein eigenes Feld `request` kommt in der Antwort auf
-`frostikett/result` zurück. Ein Skript und drei Automationen als Vorlage stehen in
+`frostikett/result` zurück. Ein Skript und vier Automationen als Vorlage stehen in
 [`home-assistant/frostikett.de.yaml`](home-assistant/frostikett.de.yaml): Sprachbefehl „Druck ein Etikett: Bolognese, eingefroren“,
-tägliche Erinnerung und Meldung bei Problemen.
+tägliche Erinnerung, Meldung bei Problemen und Drucken per NFC-Tag.
+
+**Scannen, drucken, fertig:** Wer weder Inhalt noch Vorratsliste braucht, nimmt vier NFC-Tags für 30, 60, 90 und 180 Tage.
+Beim Scannen kommt sofort ein Etikett „Eingefroren“ mit heutigem Datum und „Haltbar bis“. Das sind Tags von Home Assistant,
+nicht die URL-Sticker von oben:
+
+1. In Home Assistant unter Einstellungen → Tags vier Tags anlegen und mit der Home-Assistant-App auf die Sticker schreiben.
+2. Die Automation `etikett_nfc` aus der Datei übernehmen und `TAG_30` bis `TAG_180` durch die Tag-IDs ersetzen.
+
+Auf den Handys muss dafür die Home-Assistant-App installiert sein.
 
 Die Dashboard-Karte „Was muss weg?“ steht in [`home-assistant/karte.de.yaml`](home-assistant/karte.de.yaml).
 

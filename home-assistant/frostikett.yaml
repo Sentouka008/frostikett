@@ -102,3 +102,29 @@ automation:
             {{ 'The Raspberry Pi is not reachable.' if is_state('binary_sensor.frostikett_problem', 'unavailable')
                else states('sensor.frostikett_status') ~ '.' }}
           data: {tag: label-problem}
+
+  # Four NFC tags, one per shelf life: scan, the label prints, done. No contents, so no stock entry.
+  # Create the tags in Home Assistant (Settings > Tags) and replace TAG_30 to TAG_180 with their IDs.
+  - id: label_by_tag
+    alias: "Print a freezer label by NFC tag"
+    mode: single      # ignores a second scan within 3 seconds
+    max_exceeded: silent
+    triggers:
+      - trigger: tag
+        tag_id: TAG_30
+        id: "30"
+      - trigger: tag
+        tag_id: TAG_60
+        id: "60"
+      - trigger: tag
+        tag_id: TAG_90
+        id: "90"
+      - trigger: tag
+        tag_id: TAG_180
+        id: "180"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: frostikett/print
+          payload: "{{ {'type': 'date', 'preset': 'frozen', 'days': trigger.id | int} | to_json }}"
+      - delay: {seconds: 3}

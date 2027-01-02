@@ -77,7 +77,7 @@ Write a **URL** record with an app such as NFC Tools. The Pi's IP address is the
 | `http://IP/?tab=more&kind=box` | Moving box (`spice`, `cable`, `wifi` for spice, cable, guest Wi-Fi) |
 | `http://IP/stock` | Stock list |
 
-Scanning alone never prints; the Print button does.
+Scanning these never prints by itself; the Print button does. To print on scan, see [Home Assistant](#home-assistant).
 
 ## Stock
 
@@ -144,8 +144,16 @@ The device appears by itself:
 | `sensor.frostikett_expiring` | Count of expiring and expired packs, ready-made message in the attribute `text` |
 
 To print, send the webhook JSON to `frostikett/print`. A field `request` of your own comes back in the answer on `frostikett/result`.
-[`home-assistant/frostikett.yaml`](home-assistant/frostikett.yaml) has a script and three automations to start from:
-voice command “Print a label for bolognese, frozen”, daily reminder and problem messages.
+[`home-assistant/frostikett.yaml`](home-assistant/frostikett.yaml) has a script and four automations to start from:
+voice command “Print a label for bolognese, frozen”, daily reminder, problem messages and printing by NFC tag.
+
+**Scan, print, done:** if you don't need contents or a stock list, use four NFC tags for 30, 60, 90 and 180 days. Scanning one
+prints a “Frozen” label with today's date and the best-before date straight away. These are Home Assistant tags, not the URL stickers from above:
+
+1. In Home Assistant, create four tags under Settings → Tags and write them to the stickers with the Home Assistant app.
+2. Copy the automation `label_by_tag` from the file and replace `TAG_30` to `TAG_180` with the tag IDs.
+
+Phones need the Home Assistant app for this.
 
 The dashboard card “What needs to go?” is in [`home-assistant/card.yaml`](home-assistant/card.yaml).
 
